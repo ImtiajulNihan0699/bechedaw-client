@@ -26,7 +26,7 @@ const currentYear = new Date().getFullYear();
 
 export default function Footer() {
   return (
-    <footer className="border-t border-gray-100 bg-white">
+    <footer className="border-t border-border bg-background text-foreground">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
 
@@ -42,7 +42,7 @@ export default function Footer() {
               />
             </Link>
 
-            <p className="mt-4 max-w-xs text-sm leading-7 text-gray-500">
+            <p className="mt-4 max-w-xs text-sm leading-7 text-muted-foreground">
               Your community marketplace to discover great deals, buy
               quality products, and sell items with confidence.
             </p>
@@ -52,7 +52,7 @@ export default function Footer() {
               <a
                 href="#"
                 aria-label="Facebook"
-                className="flex size-9 items-center justify-center rounded-full bg-gray-100 font-bold text-gray-600 transition-colors hover:bg-[#087F70] hover:text-white"
+                className="flex size-9 items-center justify-center rounded-full bg-muted font-bold text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
               >
                 f
               </a>
@@ -60,7 +60,7 @@ export default function Footer() {
               <a
                 href="#"
                 aria-label="Instagram"
-                className="flex size-9 items-center justify-center rounded-full bg-gray-100 font-bold text-gray-600 transition-colors hover:bg-[#087F70] hover:text-white"
+                className="flex size-9 items-center justify-center rounded-full bg-muted font-bold text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
               >
                 ◎
               </a>
@@ -68,7 +68,7 @@ export default function Footer() {
               <a
                 href="#"
                 aria-label="LinkedIn"
-                className="flex size-9 items-center justify-center rounded-full bg-gray-100 text-xs font-bold text-gray-600 transition-colors hover:bg-[#087F70] hover:text-white"
+                className="flex size-9 items-center justify-center rounded-full bg-muted text-xs font-bold text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
               >
                 in
               </a>
@@ -76,7 +76,7 @@ export default function Footer() {
               <a
                 href="#"
                 aria-label="X"
-                className="flex size-9 items-center justify-center rounded-full bg-gray-100 text-sm font-bold text-gray-600 transition-colors hover:bg-[#087F70] hover:text-white"
+                className="flex size-9 items-center justify-center rounded-full bg-muted text-sm font-bold text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
               >
                 X
               </a>
@@ -85,7 +85,7 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-base font-semibold text-gray-900">
+            <h3 className="text-base font-semibold text-foreground">
               Quick Links
             </h3>
 
@@ -94,7 +94,7 @@ export default function Footer() {
                 <li key={link.name}>
                   <Link
                     href={link.href}
-                    className="text-sm text-gray-500 transition-colors hover:text-[#087F70]"
+                    className="text-sm text-muted-foreground transition-colors hover:text-primary"
                   >
                     {link.name}
                   </Link>
@@ -105,7 +105,7 @@ export default function Footer() {
 
           {/* Support */}
           <div>
-            <h3 className="text-base font-semibold text-gray-900">
+            <h3 className="text-base font-semibold text-foreground">
               Support
             </h3>
 
@@ -114,7 +114,7 @@ export default function Footer() {
                 <li key={link.name}>
                   <Link
                     href={link.href}
-                    className="text-sm text-gray-500 transition-colors hover:text-[#087F70]"
+                    className="text-sm text-muted-foreground transition-colors hover:text-primary"
                   >
                     {link.name}
                   </Link>
@@ -125,28 +125,28 @@ export default function Footer() {
 
           {/* Contact & Newsletter */}
           <div>
-            <h3 className="text-base font-semibold text-gray-900">
+            <h3 className="text-base font-semibold text-foreground">
               Get in Touch
             </h3>
 
             <div className="mt-5 space-y-4">
               <div className="flex items-start gap-3">
-                <Mail className="mt-0.5 size-4 shrink-0 text-[#087F70]" />
-                <span className="text-sm text-gray-500">
+                <Mail className="mt-0.5 size-4 shrink-0 text-primary" />
+                <span className="text-sm text-muted-foreground">
                   support@bechedaw.com
                 </span>
               </div>
 
               <div className="flex items-start gap-3">
-                <Phone className="mt-0.5 size-4 shrink-0 text-[#087F70]" />
-                <span className="text-sm text-gray-500">
+                <Phone className="mt-0.5 size-4 shrink-0 text-primary" />
+                <span className="text-sm text-muted-foreground">
                   +880 1XXX-XXXXXX
                 </span>
               </div>
 
               <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-[#087F70]" />
-                <span className="text-sm text-gray-500">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
+                <span className="text-sm text-muted-foreground">
                   Bangladesh
                 </span>
               </div>
@@ -154,11 +154,11 @@ export default function Footer() {
 
             {/* Newsletter UI */}
             <div className="mt-7">
-              <h4 className="text-sm font-semibold text-gray-900">
+              <h4 className="text-sm font-semibold text-foreground">
                 Stay Updated
               </h4>
 
-              <p className="mt-2 text-xs leading-5 text-gray-500">
+              <p className="mt-2 text-xs leading-5 text-muted-foreground">
                 Get updates about new products and marketplace news.
               </p>
 
@@ -166,13 +166,13 @@ export default function Footer() {
                 <input
                   type="email"
                   placeholder="Your email address"
-                  className="min-w-0 flex-1 rounded-md border border-gray-200 px-3 py-2.5 text-xs outline-none transition-colors focus:border-[#087F70]"
+                  className="min-w-0 flex-1 rounded-md border border-input bg-card px-3 py-2.5 text-xs text-card-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-ring"
                 />
 
                 <button
                   type="button"
                   aria-label="Subscribe"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#087F70] text-white transition-colors hover:bg-[#06685C]"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   <ArrowUpRight size={18} />
                 </button>
@@ -182,14 +182,14 @@ export default function Footer() {
         </div>
 
         {/* Bottom Copyright */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-gray-100 pt-6 text-center sm:flex-row sm:text-left">
-          <p className="text-xs text-gray-500">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-center sm:flex-row sm:text-left">
+          <p className="text-xs text-muted-foreground">
             © {currentYear} Bechedaw. All rights reserved.
           </p>
 
-          <p className="text-xs text-gray-500">
-            Buy <span className="text-[#FF9F43]">•</span> Sell{" "}
-            <span className="text-[#FF9F43]">•</span> Connect
+          <p className="text-xs text-muted-foreground">
+            Buy <span className="text-accent">•</span> Sell{" "}
+            <span className="text-accent">•</span> Connect
           </p>
         </div>
       </div>

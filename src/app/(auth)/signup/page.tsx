@@ -116,14 +116,14 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#FFF8F0] px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center bg-brand-warm px-4 py-10 dark:bg-background">
       <Card className="w-full max-w-lg border-none shadow-lg">
         <CardHeader className="space-y-2 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#087F70] text-white">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-brand-teal text-white">
             <ShoppingBag size={28} />
           </div>
 
-          <CardTitle className="text-2xl font-bold text-[#172B2A]">
+          <CardTitle className="text-2xl font-bold text-foreground">
             Create Your Account
           </CardTitle>
 
@@ -137,12 +137,12 @@ export default function SignupPage() {
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
               <div className="relative">
-                <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="name"
                   name="name"
                   placeholder="Enter your full name"
-                  className="pl-10"
+                  className="pl-10 text-foreground"
                   required
                 />
               </div>
@@ -151,13 +151,13 @@ export default function SignupPage() {
             <div className="space-y-2">
               <Label htmlFor="email">Email Address</Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
                   name="email"
                   type="email"
                   placeholder="Enter your email"
-                  className="pl-10"
+                  className="pl-10 text-foreground"
                   required
                 />
               </div>
@@ -166,13 +166,13 @@ export default function SignupPage() {
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="password"
                   name="password"
                   type="password"
                   placeholder="Create a password"
-                  className="pl-10"
+                  className="pl-10 text-foreground"
                   minLength={8}
                   required
                 />
@@ -186,6 +186,7 @@ export default function SignupPage() {
                 name="confirmPassword"
                 type="password"
                 placeholder="Confirm your password"
+                className="text-foreground"
                 minLength={8}
                 required
               />
@@ -212,7 +213,7 @@ export default function SignupPage() {
             <div className="space-y-2">
               <Label htmlFor="image">Profile Picture</Label>
               <div className="flex items-center gap-3">
-                <ImagePlus className="h-5 w-5 text-gray-400" />
+                <ImagePlus className="h-5 w-5 text-muted-foreground" />
                 <Input
                   id="image"
                   type="file"
@@ -220,9 +221,10 @@ export default function SignupPage() {
                   onChange={(e) =>
                     setImage(e.target.files?.[0] || null)
                   }
+                  className="text-foreground file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-secondary file:px-2 file:py-1 file:text-secondary-foreground"
                 />
               </div>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-muted-foreground">
                 Choose an image for your profile (optional).
               </p>
             </div>
@@ -230,7 +232,7 @@ export default function SignupPage() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#087F70] text-white hover:bg-[#06695D]"
+              className="w-full bg-primary text-primary-foreground hover:bg-primary/90 dark:bg-brand-teal dark:hover:bg-brand-teal/90"
             >
               {loading ? "Creating Account..." : "Create Account"}
             </Button>
@@ -240,7 +242,7 @@ export default function SignupPage() {
                 <span className="w-full border-t" />
               </div>
               <div className="relative flex justify-center">
-                <span className="bg-white px-3 text-xs text-gray-500">
+                <span className="bg-card px-3 text-xs text-muted-foreground">
                   OR CONTINUE WITH
                 </span>
               </div>
@@ -250,11 +252,11 @@ export default function SignupPage() {
               Continue with Google
             </Button>
 
-            <p className="text-center text-sm text-gray-600">
+            <p className="text-center text-sm text-muted-foreground">
               Already have an account?{" "}
               <Link
                 href="/signin"
-                className="font-semibold text-[#087F70] hover:underline"
+                className="font-semibold text-primary hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
               >
                 Sign in
               </Link>

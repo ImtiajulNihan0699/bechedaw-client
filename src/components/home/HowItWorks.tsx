@@ -40,18 +40,18 @@ const steps = [
 
 export default function HowItWorks() {
   return (
-    <section className="bg-white py-20 sm:py-24">
+    <section className="bg-background py-20 text-foreground sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <p className="text-sm font-bold uppercase tracking-widest text-primary">
             Simple and convenient
           </p>
 
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-brand-dark sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             How Bechedaw Works
           </h2>
 
-          <p className="mx-auto mt-3 max-w-xl text-gray-600">
+          <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
             Getting started is simple. Follow these four steps to enjoy
             your marketplace experience.
           </p>
@@ -63,7 +63,7 @@ export default function HowItWorks() {
 
             return (
               <div key={step.number} className="relative text-center">
-                <div className="relative mx-auto flex size-20 items-center justify-center rounded-2xl bg-teal-50 text-primary">
+                <div className="relative mx-auto flex size-20 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                   <StepIcon className="size-9" />
 
                   <span className="absolute -right-2 -top-2 flex size-8 items-center justify-center rounded-full bg-brand-orange text-xs font-extrabold text-brand-dark">
@@ -71,11 +71,11 @@ export default function HowItWorks() {
                   </span>
                 </div>
 
-                <h3 className="mt-6 text-lg font-bold text-brand-dark">
+                <h3 className="mt-6 text-lg font-bold text-foreground">
                   {step.title}
                 </h3>
 
-                <p className="mx-auto mt-3 max-w-xs text-sm leading-7 text-gray-600">
+                <p className="mx-auto mt-3 max-w-xs text-sm leading-7 text-muted-foreground">
                   {step.description}
                 </p>
 

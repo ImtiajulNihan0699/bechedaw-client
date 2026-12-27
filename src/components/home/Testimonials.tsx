@@ -24,18 +24,18 @@ const examples = [
 
 export default function Testimonials() {
   return (
-    <section className="bg-white py-20 sm:py-24">
+    <section className="bg-background py-20 text-foreground sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <p className="text-sm font-bold uppercase tracking-widest text-primary">
             Built around our community
           </p>
 
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-brand-dark sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             A Marketplace for Everyone
           </h2>
 
-          <p className="mx-auto mt-3 max-w-xl text-gray-600">
+          <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
             We want to make buying and selling a more convenient experience
             for everyone.
           </p>
@@ -45,7 +45,7 @@ export default function Testimonials() {
           {examples.map((example) => (
             <article
               key={example.name}
-              className="rounded-2xl border border-gray-100 bg-brand-warm/40 p-7"
+              className="rounded-2xl border border-border bg-brand-warm/40 p-7 text-foreground dark:bg-card"
             >
               <div className="flex gap-1 text-brand-orange">
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -57,16 +57,16 @@ export default function Testimonials() {
                 ))}
               </div>
 
-              <p className="mt-5 leading-8 text-gray-600">
+              <p className="mt-5 leading-8 text-muted-foreground">
                 &ldquo;{example.quote}&rdquo;
               </p>
 
-              <div className="mt-6 border-t border-gray-200 pt-5">
-                <p className="font-bold text-brand-dark">
+              <div className="mt-6 border-t border-border pt-5">
+                <p className="font-bold text-foreground">
                   {example.name}
                 </p>
 
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {example.role}
                 </p>
               </div>
@@ -74,7 +74,7 @@ export default function Testimonials() {
           ))}
         </div>
 
-        <p className="mt-5 text-center text-xs text-gray-400">
+        <p className="mt-5 text-center text-xs text-muted-foreground">
           Illustrative placeholder content, not actual customer reviews.
         </p>
       </div>

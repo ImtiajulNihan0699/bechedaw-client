@@ -60,14 +60,14 @@ export default function SigninPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#FFF8F0] px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center bg-brand-warm px-4 py-10 dark:bg-background">
       <Card className="w-full max-w-md border-none shadow-lg">
         <CardHeader className="space-y-2 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#087F70] text-white">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-brand-teal text-white">
             <ShoppingBag size={28} />
           </div>
 
-          <CardTitle className="text-2xl font-bold text-[#172B2A]">
+          <CardTitle className="text-2xl font-bold text-foreground">
             Welcome Back
           </CardTitle>
 
@@ -81,14 +81,14 @@ export default function SigninPage() {
             <div className="space-y-2">
               <Label htmlFor="email">Email Address</Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
                   placeholder="Enter your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 text-foreground"
                   required
                 />
               </div>
@@ -97,14 +97,14 @@ export default function SigninPage() {
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="password"
                   type="password"
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 text-foreground"
                   required
                 />
               </div>
@@ -113,7 +113,7 @@ export default function SigninPage() {
             <div className="flex justify-end">
               <Link
                 href="/forgot-password"
-                className="text-sm font-medium text-[#087F70] hover:underline"
+                className="text-sm font-medium text-primary hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
               >
                 Forgot Password?
               </Link>
@@ -122,7 +122,7 @@ export default function SigninPage() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#087F70] text-white hover:bg-[#06695D]"
+              className="w-full bg-primary text-primary-foreground hover:bg-primary/90 dark:bg-brand-teal dark:hover:bg-brand-teal/90"
             >
               {loading ? "Signing In..." : "Sign In"}
             </Button>
@@ -132,7 +132,7 @@ export default function SigninPage() {
                 <span className="w-full border-t" />
               </div>
               <div className="relative flex justify-center">
-                <span className="bg-white px-3 text-xs text-gray-500">
+                <span className="bg-card px-3 text-xs text-muted-foreground">
                   OR CONTINUE WITH
                 </span>
               </div>
@@ -142,11 +142,11 @@ export default function SigninPage() {
               Continue with Google
             </Button>
 
-            <p className="text-center text-sm text-gray-600">
+            <p className="text-center text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
               <Link
                 href="/signup"
-                className="font-semibold text-[#087F70] hover:underline"
+                className="font-semibold text-primary hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
               >
                 Create Account
               </Link>

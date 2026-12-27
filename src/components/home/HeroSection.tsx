@@ -48,7 +48,7 @@ export default function HeroSection() {
           <div className="mt-9 flex flex-wrap items-center gap-4">
             <Link
               href="/listings"
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3.5 font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3.5 font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:bg-brand-teal dark:hover:bg-brand-teal/90"
             >
               Explore Listings
               <ArrowRight className="size-5" />
@@ -56,7 +56,7 @@ export default function HeroSection() {
 
             <Link
               href="/signup"
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-6 py-3.5 font-semibold text-card-foreground shadow-sm transition-all hover:bg-muted"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-6 py-3.5 font-semibold text-card-foreground shadow-sm transition-all hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Start Selling
               <ShoppingBag className="size-5" />
@@ -79,7 +79,7 @@ export default function HeroSection() {
 
         {/* Right Visual - Hero Image */}
         <div className="relative mx-auto w-full max-w-lg">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-muted shadow-xl">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-muted shadow-xl ring-1 ring-border/50 dark:shadow-black/20">
             <Image
               src="/images/hero.jpg"
               alt="People buying and selling products in a community marketplace"
@@ -90,11 +90,11 @@ export default function HeroSection() {
             />
 
             {/* Image Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/30 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/30 via-transparent to-transparent dark:from-background/40" />
           </div>
 
           {/* Floating Information Card */}
-          <div className="absolute -left-3 top-12 flex items-center gap-3 rounded-xl border border-border/50 bg-card p-3 text-card-foreground shadow-lg sm:-left-6">
+          <div className="absolute -left-3 top-12 flex items-center gap-3 rounded-xl border border-border/50 bg-card p-3 text-card-foreground shadow-lg dark:shadow-black/20 sm:-left-6">
             <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10">
               <ShieldCheck className="size-5 text-primary" />
             </div>
@@ -111,7 +111,7 @@ export default function HeroSection() {
           </div>
 
           {/* Floating Bottom Card */}
-          <div className="absolute -bottom-4 right-2 flex items-center gap-3 rounded-xl border border-border/50 bg-card p-3 text-card-foreground shadow-lg sm:-right-6">
+          <div className="absolute -bottom-4 right-2 flex items-center gap-3 rounded-xl border border-border/50 bg-card p-3 text-card-foreground shadow-lg dark:shadow-black/20 sm:-right-6">
             <div className="flex size-10 items-center justify-center rounded-lg bg-secondary">
               <ShoppingBag className="size-5 text-accent" />
             </div>

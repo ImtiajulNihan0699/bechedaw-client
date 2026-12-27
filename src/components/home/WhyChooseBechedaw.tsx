@@ -37,7 +37,7 @@ const benefits = [
 
 export default function WhyChooseBechedaw() {
   return (
-    <section className="bg-brand-warm/50 py-20 sm:py-24">
+    <section className="bg-brand-warm/50 py-20 text-foreground dark:bg-background sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div>
@@ -45,11 +45,11 @@ export default function WhyChooseBechedaw() {
               A better marketplace experience
             </p>
 
-            <h2 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-brand-dark sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">
               More Than Just a Marketplace
             </h2>
 
-            <p className="mt-5 max-w-xl leading-8 text-gray-600">
+            <p className="mt-5 max-w-xl leading-8 text-muted-foreground">
               Bechedaw brings buyers and sellers together in one convenient
               place. We focus on building a marketplace where people can
               discover products, connect with sellers, and shop with more
@@ -58,7 +58,7 @@ export default function WhyChooseBechedaw() {
 
             <Link
               href="/about"
-              className="mt-7 inline-flex items-center gap-2 font-semibold text-primary hover:text-brand-dark"
+              className="mt-7 inline-flex items-center gap-2 font-semibold text-primary hover:text-foreground focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Learn more about us
               <ArrowRight className="size-4" />
@@ -72,17 +72,17 @@ export default function WhyChooseBechedaw() {
               return (
                 <div
                   key={benefit.title}
-                  className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+                  className="rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm transition-shadow hover:shadow-md dark:hover:shadow-black/20"
                 >
-                  <div className="flex size-12 items-center justify-center rounded-xl bg-teal-50 text-primary">
+                  <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <BenefitIcon className="size-6" />
                   </div>
 
-                  <h3 className="mt-5 font-bold text-brand-dark">
+                  <h3 className="mt-5 font-bold text-card-foreground">
                     {benefit.title}
                   </h3>
 
-                  <p className="mt-2 text-sm leading-7 text-gray-600">
+                  <p className="mt-2 text-sm leading-7 text-muted-foreground">
                     {benefit.description}
                   </p>
                 </div>
