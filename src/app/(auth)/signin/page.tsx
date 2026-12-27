@@ -1,8 +1,13 @@
+
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Mail, Lock, ShoppingBag } from "lucide-react";
+import { toast } from "sonner";
+
+import { signIn } from "@/lib/auth-client";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,8 +21,43 @@ import {
 } from "@/components/ui/card";
 
 export default function SigninPage() {
+  const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSignin(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    setLoading(true);
+
+    try {
+      const result = await signIn.email({
+        email,
+        password,
+      });
+
+      if (result.error) {
+        throw new Error(
+          result.error.message || "Unable to sign in."
+        );
+      }
+
+      toast.success("Signed in successfully!");
+
+      router.replace("/");
+      router.refresh();
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#FFF8F0] px-4 py-10">
@@ -37,7 +77,7 @@ export default function SigninPage() {
         </CardHeader>
 
         <CardContent>
-          <form className="space-y-5">
+          <form onSubmit={handleSignin} className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="email">Email Address</Label>
               <div className="relative">
@@ -81,9 +121,10 @@ export default function SigninPage() {
 
             <Button
               type="submit"
+              disabled={loading}
               className="w-full bg-[#087F70] text-white hover:bg-[#06695D]"
             >
-              Sign In
+              {loading ? "Signing In..." : "Sign In"}
             </Button>
 
             <div className="relative py-2">

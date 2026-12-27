@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   User,
@@ -8,8 +9,10 @@ import {
   Lock,
   ImagePlus,
   ShoppingBag,
-  Store,
 } from "lucide-react";
+import { toast } from "sonner";
+
+import { signUp } from "@/lib/auth-client";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,7 +33,87 @@ import {
 } from "@/components/ui/select";
 
 export default function SignupPage() {
- const [role, setRole] = useState<string | null>("user");
+  const router = useRouter();
+
+  const [role, setRole] = useState<"user" | "seller">("user");
+  const [image, setImage] = useState<File | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleSignup(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+
+    const name = formData.get("name")?.toString().trim() || "";
+    const email = formData.get("email")?.toString().trim() || "";
+    const password = formData.get("password")?.toString() || "";
+    const confirmPassword =
+      formData.get("confirmPassword")?.toString() || "";
+
+    if (password !== confirmPassword) {
+      toast.error("Passwords do not match.");
+      return;
+    }
+
+    if (password.length < 8) {
+      toast.error("Password must be at least 8 characters long.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      let imageUrl: string | undefined;
+
+      // Upload profile picture to ImgBB
+      if (image) {
+        const uploadData = new FormData();
+        uploadData.append("image", image);
+
+        const uploadResponse = await fetch("/api/upload", {
+          method: "POST",
+          body: uploadData,
+        });
+
+        const uploadResult = await uploadResponse.json();
+
+        if (!uploadResponse.ok) {
+          throw new Error(
+            uploadResult.message || "Profile picture upload failed."
+          );
+        }
+
+        imageUrl = uploadResult.imageUrl;
+        toast.success("Profile picture uploaded successfully!");
+      }
+
+      // Create account using Better Auth
+      const result = await signUp.email({
+        name,
+        email,
+        password,
+        role,
+        ...(imageUrl ? { image: imageUrl } : {}),
+      });
+
+      if (result.error) {
+        throw new Error(result.error.message || "Signup failed.");
+      }
+
+      toast.success("Account created successfully!");
+
+      router.replace("/");
+      router.refresh();
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#FFF8F0] px-4 py-10">
@@ -50,7 +133,7 @@ export default function SignupPage() {
         </CardHeader>
 
         <CardContent>
-          <form className="space-y-5">
+          <form onSubmit={handleSignup} className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
               <div className="relative">
@@ -90,6 +173,7 @@ export default function SignupPage() {
                   type="password"
                   placeholder="Create a password"
                   className="pl-10"
+                  minLength={8}
                   required
                 />
               </div>
@@ -102,13 +186,19 @@ export default function SignupPage() {
                 name="confirmPassword"
                 type="password"
                 placeholder="Confirm your password"
+                minLength={8}
                 required
               />
             </div>
 
             <div className="space-y-2">
               <Label>Account Type</Label>
-              <Select value={role} onValueChange={setRole}>
+              <Select
+                value={role}
+                onValueChange={(value) =>
+                  setRole(value as "user" | "seller")
+                }
+              >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select account type" />
                 </SelectTrigger>
@@ -123,18 +213,26 @@ export default function SignupPage() {
               <Label htmlFor="image">Profile Picture</Label>
               <div className="flex items-center gap-3">
                 <ImagePlus className="h-5 w-5 text-gray-400" />
-                <Input id="image" name="image" type="file" accept="image/*" />
+                <Input
+                  id="image"
+                  type="file"
+                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  onChange={(e) =>
+                    setImage(e.target.files?.[0] || null)
+                  }
+                />
               </div>
               <p className="text-xs text-gray-500">
-                Choose an image for your profile.
+                Choose an image for your profile (optional).
               </p>
             </div>
 
             <Button
               type="submit"
+              disabled={loading}
               className="w-full bg-[#087F70] text-white hover:bg-[#06695D]"
             >
-              Create Account
+              {loading ? "Creating Account..." : "Create Account"}
             </Button>
 
             <div className="relative py-2">
