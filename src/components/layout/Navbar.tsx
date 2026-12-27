@@ -9,6 +9,7 @@ import { toast } from "sonner";
 
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardHref } from "@/lib/dashboard-navigation";
 
 import {
   Menu,
@@ -48,12 +49,7 @@ export default function Navbar() {
 
   const userRole = user?.role as string | null | undefined;
 
-  const dashboardHref =
-    userRole === "admin"
-      ? "/admin/dashboard"
-      : userRole === "seller"
-        ? "/seller/dashboard"
-        : "/user/dashboard";
+  const dashboardHref = getDashboardHref(user);
 
   function getRoleLabel(role?: string | null) {
     if (role === "admin") return "Administrator";
