@@ -2,7 +2,10 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import "./globals.css";
+
 import { Toaster } from "@/components/ui/sonner";
+import ThemeProvider from "@/components/providers/ThemeProvider";
+
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],
@@ -20,10 +23,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${manrope.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">
-        {children}
-         <Toaster position="top-right" richColors />
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${manrope.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-screen flex-col font-sans">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+          <Toaster position="top-right" richColors />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -4,6 +4,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+
+import ThemeToggle from "@/components/layout/ThemeToggle";
+import { authClient } from "@/lib/auth-client";
+
 import {
   Menu,
   Search,
@@ -13,10 +19,6 @@ import {
   LogOut,
   ChevronDown,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-
-import { authClient } from "@/lib/auth-client";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -44,7 +46,6 @@ export default function Navbar() {
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
 
-  // Allow recognition of the admin role assigned directly in MongoDB.
   const userRole = user?.role as string | null | undefined;
 
   const dashboardHref =
@@ -85,7 +86,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background text-foreground">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
 
         {/* Logo */}
@@ -106,7 +107,7 @@ export default function Navbar() {
             <Link
               key={link.name}
               href={link.href}
-              className="text-sm font-medium text-gray-600 transition-colors hover:text-[#087F70]"
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
             >
               {link.name}
             </Link>
@@ -115,7 +116,13 @@ export default function Navbar() {
 
         {/* Desktop Actions */}
         <div className="hidden items-center gap-2 lg:flex">
-          <Button variant="ghost" size="icon" aria-label="Search listings">
+          <ThemeToggle />
+
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Search listings"
+          >
             <Search className="size-5" />
           </Button>
 
@@ -125,7 +132,7 @@ export default function Navbar() {
                 {/* Dashboard */}
                 <Link
                   href={dashboardHref}
-                  className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-[#087F70] transition-colors hover:bg-gray-100"
+                  className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-muted"
                 >
                   <LayoutDashboard className="size-4" />
                   Dashboard
@@ -136,7 +143,7 @@ export default function Navbar() {
                   <button
                     type="button"
                     onClick={() => setIsProfileOpen(!isProfileOpen)}
-                    className="flex items-center gap-2 rounded-full border border-gray-200 p-1.5 pr-3 transition-colors hover:bg-gray-50"
+                    className="flex items-center gap-2 rounded-full border border-border p-1.5 pr-3 transition-colors hover:bg-muted"
                   >
                     {user.image ? (
                       <div
@@ -148,32 +155,32 @@ export default function Navbar() {
                         }}
                       />
                     ) : (
-                      <div className="flex size-9 items-center justify-center rounded-full bg-[#087F70] text-white">
+                      <div className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
                         <User className="size-5" />
                       </div>
                     )}
 
-                    <span className="max-w-28 truncate text-sm font-medium text-gray-700">
+                    <span className="max-w-28 truncate text-sm font-medium text-foreground">
                       {user.name}
                     </span>
 
-                    <ChevronDown className="size-4 text-gray-500" />
+                    <ChevronDown className="size-4 text-muted-foreground" />
                   </button>
 
                   {isProfileOpen && (
-                    <div className="absolute right-0 mt-2 w-64 rounded-xl border border-gray-100 bg-white p-2 shadow-lg">
+                    <div className="absolute right-0 mt-2 w-64 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-lg">
 
                       {/* User Information */}
-                      <div className="border-b border-gray-100 px-3 py-3">
-                        <p className="truncate text-sm font-semibold text-gray-800">
+                      <div className="border-b border-border px-3 py-3">
+                        <p className="truncate text-sm font-semibold">
                           {user.name}
                         </p>
 
-                        <p className="truncate text-xs text-gray-500">
+                        <p className="truncate text-xs text-muted-foreground">
                           {user.email}
                         </p>
 
-                        <p className="mt-2 inline-block rounded-full bg-[#E6F4F1] px-2.5 py-1 text-xs font-medium text-[#087F70]">
+                        <p className="mt-2 inline-block rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
                           {getRoleLabel(userRole)}
                         </p>
                       </div>
@@ -185,7 +192,7 @@ export default function Navbar() {
                           setIsProfileOpen(false);
                           toast.info("Profile settings coming soon!");
                         }}
-                        className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-100"
+                        className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted"
                       >
                         <Settings className="size-4" />
                         Profile Settings
@@ -195,7 +202,7 @@ export default function Navbar() {
                       <button
                         type="button"
                         onClick={handleSignOut}
-                        className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm text-red-600 hover:bg-red-50"
+                        className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400"
                       >
                         <LogOut className="size-4" />
                         Sign Out
@@ -209,7 +216,7 @@ export default function Navbar() {
                 {/* Login */}
                 <Link
                   href="/signin"
-                  className="rounded-md px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+                  className="rounded-md px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
                 >
                   Login
                 </Link>
@@ -217,7 +224,7 @@ export default function Navbar() {
                 {/* Start Selling */}
                 <Link
                   href="/signup"
-                  className="inline-flex items-center justify-center rounded-md bg-[#087F70] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#06685C]"
+                  className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   Start Selling
                 </Link>
@@ -229,13 +236,16 @@ export default function Navbar() {
         <div className="lg:hidden">
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger
-              className="inline-flex size-10 items-center justify-center rounded-md text-gray-700 transition-colors hover:bg-gray-100"
+              className="inline-flex size-10 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted"
               aria-label="Open menu"
             >
               <Menu className="size-6" />
             </SheetTrigger>
 
-            <SheetContent side="right" className="w-75 sm:w-87.5">
+            <SheetContent
+              side="right"
+              className="w-75 border-border bg-background text-foreground sm:w-87.5"
+            >
               <SheetHeader>
                 <SheetTitle className="text-left">
                   <Image
@@ -250,7 +260,7 @@ export default function Navbar() {
 
               {/* Mobile User Information */}
               {!isPending && user && (
-                <div className="mt-5 flex items-center gap-3 border-b border-gray-100 pb-5">
+                <div className="mt-5 flex items-center gap-3 border-b border-border pb-5">
                   {user.image ? (
                     <div
                       role="img"
@@ -261,17 +271,17 @@ export default function Navbar() {
                       }}
                     />
                   ) : (
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#087F70] text-white">
+                    <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
                       <User className="size-5" />
                     </div>
                   )}
 
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-gray-800">
+                    <p className="truncate text-sm font-semibold">
                       {user.name}
                     </p>
 
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-muted-foreground">
                       {getRoleLabel(userRole)}
                     </p>
                   </div>
@@ -285,20 +295,28 @@ export default function Navbar() {
                     key={link.name}
                     href={link.href}
                     onClick={() => setIsMenuOpen(false)}
-                    className="rounded-md px-3 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-[#087F70]"
+                    className="rounded-md px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted hover:text-primary"
                   >
                     {link.name}
                   </Link>
                 ))}
               </div>
 
+              {/* Mobile Theme Toggle */}
+              <div className="mt-4 flex items-center justify-between border-b border-border pb-4">
+                <span className="text-sm font-medium text-muted-foreground">
+                  Appearance
+                </span>
+                <ThemeToggle />
+              </div>
+
               {/* Mobile Actions */}
-              <div className="mt-6 flex flex-col gap-3 border-t border-gray-100 pt-5">
+              <div className="mt-6 flex flex-col gap-3">
                 {!isPending &&
                   (user ? (
                     <>
                       <Button
-                        className="w-full bg-[#087F70] text-white hover:bg-[#06685C]"
+                        className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                         onClick={() => {
                           setIsMenuOpen(false);
                           router.push(dashboardHref);
@@ -310,7 +328,7 @@ export default function Navbar() {
 
                       <Button
                         variant="outline"
-                        className="w-full"
+                        className="w-full border-border"
                         onClick={() => {
                           setIsMenuOpen(false);
                           toast.info("Profile settings coming soon!");
@@ -322,7 +340,7 @@ export default function Navbar() {
 
                       <Button
                         variant="outline"
-                        className="w-full text-red-600 hover:text-red-700"
+                        className="w-full border-border text-red-600 hover:bg-red-500/10 hover:text-red-600 dark:text-red-400"
                         onClick={handleSignOut}
                       >
                         <LogOut className="mr-2 size-4" />
@@ -333,7 +351,7 @@ export default function Navbar() {
                     <>
                       <Button
                         variant="outline"
-                        className="w-full"
+                        className="w-full border-border"
                         onClick={() => {
                           setIsMenuOpen(false);
                           router.push("/signin");
@@ -343,7 +361,7 @@ export default function Navbar() {
                       </Button>
 
                       <Button
-                        className="w-full bg-[#087F70] text-white hover:bg-[#06685C]"
+                        className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                         onClick={() => {
                           setIsMenuOpen(false);
                           router.push("/signup");
