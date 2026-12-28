@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { Star } from "lucide-react";
 
+import ButtonLink from "@/components/shared/ButtonLink";
 import EmptyState from "@/components/shared/EmptyState";
 import ErrorState from "@/components/shared/ErrorState";
 import PageHeader from "@/components/shared/PageHeader";
 import StarRating from "@/components/shared/StarRating";
 import StatusBadge from "@/components/shared/StatusBadge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { TableSkeleton } from "@/components/shared/Skeletons";
 import { fetchMyReviews } from "@/lib/api/reviews";
@@ -45,9 +45,9 @@ export default function UserReviewsPage() {
           title="You have not written any reviews"
           description="After an order is complete you can review what you bought from the order page."
           action={
-            <Button render={<Link href="/dashboard/user/orders" />}>
+            <ButtonLink href="/dashboard/user/orders">
               View Your Orders
-            </Button>
+            </ButtonLink>
           }
         />
       ) : (

@@ -8,11 +8,11 @@ import {
   Wallet,
 } from "lucide-react";
 
+import ButtonLink from "@/components/shared/ButtonLink";
 import ErrorState from "@/components/shared/ErrorState";
 import OrdersTable from "@/components/orders/OrdersTable";
 import PageHeader from "@/components/shared/PageHeader";
 import StatCard from "@/components/shared/StatCard";
-import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/components/shared/Price";
 import { StatCardSkeleton, TableSkeleton } from "@/components/shared/Skeletons";
 import { fetchMyOrders } from "@/lib/api/orders";
@@ -49,7 +49,7 @@ export default function UserDashboardPage() {
         title={`Welcome back, ${session?.user?.name?.split(" ")[0] ?? "friend"}`}
         description="A quick look at your buying activity on Bechedaw."
         action={
-          <Button render={<Link href="/listings" />}>Browse Listings</Button>
+          <ButtonLink href="/listings">Browse Listings</ButtonLink>
         }
       />
 
@@ -112,9 +112,9 @@ export default function UserDashboardPage() {
               You have not bought anything yet.
             </p>
 
-            <Button className="mt-4" render={<Link href="/listings" />}>
+            <ButtonLink className="mt-4" href="/listings">
               Find something to buy
-            </Button>
+            </ButtonLink>
           </div>
         ) : (
           <OrdersTable
@@ -141,12 +141,12 @@ export default function UserDashboardPage() {
             </div>
           </div>
 
-          <Button
+          <ButtonLink
             variant="outline"
-            render={<Link href="/dashboard/user/become-seller" />}
+            href="/dashboard/user/become-seller"
           >
             Become a Seller
-          </Button>
+          </ButtonLink>
         </div>
       </section>
     </div>

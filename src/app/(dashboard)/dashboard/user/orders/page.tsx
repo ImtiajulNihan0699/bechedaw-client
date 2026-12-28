@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 
+import ButtonLink from "@/components/shared/ButtonLink";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import EmptyState from "@/components/shared/EmptyState";
 import ErrorState from "@/components/shared/ErrorState";
@@ -96,9 +96,9 @@ export default function UserOrdersPage() {
         title="Your Orders"
         description="Everything you have bought on Bechedaw."
         action={
-          <Button variant="outline" render={<Link href="/listings" />}>
+          <ButtonLink variant="outline" href="/listings">
             Browse Listings
-          </Button>
+          </ButtonLink>
         }
       />
 
@@ -116,7 +116,7 @@ export default function UserOrdersPage() {
           title="No orders yet"
           description="When you buy something on Bechedaw it will show up here."
           action={
-            <Button render={<Link href="/listings" />}>Start Shopping</Button>
+            <ButtonLink href="/listings">Start Shopping</ButtonLink>
           }
         />
       ) : (

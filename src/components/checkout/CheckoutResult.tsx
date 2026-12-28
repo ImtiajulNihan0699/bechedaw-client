@@ -5,9 +5,9 @@ import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2 } from "lucide-react";
 
+import ButtonLink from "@/components/shared/ButtonLink";
 import ErrorState from "@/components/shared/ErrorState";
 import StatusBadge from "@/components/shared/StatusBadge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatPrice } from "@/components/shared/Price";
 import { useCart } from "@/components/cart/useCart";
@@ -95,16 +95,16 @@ export default function CheckoutResult() {
           </p>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button variant="outline" render={<Link href="/checkout" />}>
+            <ButtonLink variant="outline" href="/checkout">
               Back to Saved Items
-            </Button>
+            </ButtonLink>
 
-            <Button
+            <ButtonLink
               variant="outline"
-              render={<Link href="/dashboard/user/orders" />}
+              href="/dashboard/user/orders"
             >
               View Your Orders
-            </Button>
+            </ButtonLink>
           </div>
         </div>
       </div>
@@ -158,17 +158,14 @@ export default function CheckoutResult() {
         </dl>
 
         <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-          <Button
-            render={
-              <Link href={`/dashboard/user/orders/${data.order._id}`} />
-            }
+          <ButtonLink href={`/dashboard/user/orders/${data.order._id}`}
           >
             View Your Order
-          </Button>
+          </ButtonLink>
 
-          <Button variant="outline" render={<Link href="/listings" />}>
+          <ButtonLink variant="outline" href="/listings">
             Keep Shopping
-          </Button>
+          </ButtonLink>
         </div>
       </CardContent>
     </Card>

@@ -8,6 +8,7 @@ import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import BuyNowDialog, {
   type BuyTarget,
 } from "@/components/checkout/BuyNowDialog";
+import ButtonLink from "@/components/shared/ButtonLink";
 import EmptyState from "@/components/shared/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -42,7 +43,7 @@ export default function CartView() {
         title="You have not saved anything yet"
         description="Browse the marketplace and save the items you would like to buy."
         action={
-          <Button render={<Link href="/listings" />}>Browse Listings</Button>
+          <ButtonLink href="/listings">Browse Listings</ButtonLink>
         }
       />
     );
@@ -167,21 +168,21 @@ export default function CartView() {
                 delivery details and continue to Stripe.
               </p>
 
-              <Button
+              <ButtonLink
                 variant="outline"
                 className="w-full"
-                render={<Link href="/listings" />}
+                href="/listings"
               >
                 Continue Shopping
-              </Button>
+              </ButtonLink>
 
-              <Button
+              <ButtonLink
                 variant="ghost"
                 className="w-full"
-                render={<Link href="/dashboard/user/orders" />}
+                href="/dashboard/user/orders"
               >
                 View Your Orders
-              </Button>
+              </ButtonLink>
             </CardContent>
           </Card>
         </div>

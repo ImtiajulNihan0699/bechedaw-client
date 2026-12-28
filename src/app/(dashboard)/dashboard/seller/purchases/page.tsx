@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 
+import ButtonLink from "@/components/shared/ButtonLink";
 import EmptyState from "@/components/shared/EmptyState";
 import ErrorState from "@/components/shared/ErrorState";
 import OrdersTable from "@/components/orders/OrdersTable";
 import PageHeader from "@/components/shared/PageHeader";
-import { Button } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/shared/Skeletons";
 import { fetchMyOrders } from "@/lib/api/orders";
 import { requireClientToken } from "@/lib/auth-client";
@@ -28,9 +27,9 @@ export default function SellerPurchasesPage() {
         title="Purchases"
         description="Items you have bought from other sellers."
         action={
-          <Button variant="outline" render={<Link href="/listings" />}>
+          <ButtonLink variant="outline" href="/listings">
             Browse Listings
-          </Button>
+          </ButtonLink>
         }
       />
 
@@ -48,7 +47,7 @@ export default function SellerPurchasesPage() {
           title="No purchases yet"
           description="Anything you buy on Bechedaw shows up here."
           action={
-            <Button render={<Link href="/listings" />}>Start Shopping</Button>
+            <ButtonLink href="/listings">Start Shopping</ButtonLink>
           }
         />
       ) : (

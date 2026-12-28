@@ -8,11 +8,11 @@ import {
   Wallet,
 } from "lucide-react";
 
+import ButtonLink from "@/components/shared/ButtonLink";
 import ErrorState from "@/components/shared/ErrorState";
 import OrdersTable from "@/components/orders/OrdersTable";
 import PageHeader from "@/components/shared/PageHeader";
 import StatCard from "@/components/shared/StatCard";
-import { Button } from "@/components/ui/button";
 import { StatCardSkeleton, TableSkeleton } from "@/components/shared/Skeletons";
 import { formatPrice } from "@/components/shared/Price";
 import { fetchMyListings } from "@/lib/api/listings";
@@ -55,10 +55,10 @@ export default function SellerDashboardPage() {
         title={`Seller dashboard`}
         description="How your shop is doing on Bechedaw."
         action={
-          <Button render={<Link href="/dashboard/seller/listings/create" />}>
+          <ButtonLink href="/dashboard/seller/listings/create">
             <PlusCircle className="size-4" />
             Create Listing
-          </Button>
+          </ButtonLink>
         }
       />
 
@@ -137,13 +137,13 @@ export default function SellerDashboardPage() {
               No sales yet. Add a listing and share it with the community.
             </p>
 
-            <Button
+            <ButtonLink
               className="mt-4"
-              render={<Link href="/dashboard/seller/listings/create" />}
+              href="/dashboard/seller/listings/create"
             >
               <PlusCircle className="size-4" />
               Create Listing
-            </Button>
+            </ButtonLink>
           </div>
         ) : (
           <OrdersTable orders={allOrders.slice(0, 5)} showBuyer />

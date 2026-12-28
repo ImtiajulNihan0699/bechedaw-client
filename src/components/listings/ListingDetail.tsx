@@ -5,12 +5,12 @@ import Link from "next/link";
 import { CalendarDays, MapPin, Tag, User } from "lucide-react";
 
 import ListingActions from "@/components/listings/ListingActions";
+import ButtonLink from "@/components/shared/ButtonLink";
 import ErrorState from "@/components/shared/ErrorState";
 import ListingGallery from "@/components/listings/ListingGallery";
 import ListingReviews from "@/components/reviews/ListingReviews";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { formatPrice } from "@/components/shared/Price";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchListing } from "@/lib/api/listings";
@@ -163,13 +163,13 @@ export default function ListingDetail({ id }: { id: string }) {
 
           <ListingActions listing={listing} />
 
-          <Button
+          <ButtonLink
             variant="ghost"
             className="w-full"
-            render={<Link href="/contact" />}
+            href="/contact"
           >
             Contact Support
-          </Button>
+          </ButtonLink>
         </div>
       </div>
 

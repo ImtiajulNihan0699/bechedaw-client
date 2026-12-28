@@ -10,6 +10,7 @@ import {
   Wallet,
 } from "lucide-react";
 
+import ButtonLink from "@/components/shared/ButtonLink";
 import ErrorState from "@/components/shared/ErrorState";
 import OrdersTable from "@/components/orders/OrdersTable";
 import PageHeader from "@/components/shared/PageHeader";
@@ -141,9 +142,9 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <Button render={<Link href="/dashboard/admin/sellers" />}>
+            <ButtonLink href="/dashboard/admin/sellers">
               Review Applications
-            </Button>
+            </ButtonLink>
           </div>
         </section>
       ) : null}
@@ -184,32 +185,32 @@ export default function AdminDashboardPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Button
+        <ButtonLink
           variant="outline"
           className="h-auto justify-start py-3"
-          render={<Link href="/dashboard/admin/categories" />}
+          href="/dashboard/admin/categories"
         >
           <Package className="size-4" />
           Manage Categories
-        </Button>
+        </ButtonLink>
 
-        <Button
+        <ButtonLink
           variant="outline"
           className="h-auto justify-start py-3"
-          render={<Link href="/dashboard/admin/listings" />}
+          href="/dashboard/admin/listings"
         >
           <Package className="size-4" />
           Moderate Listings
-        </Button>
+        </ButtonLink>
 
-        <Button
+        <ButtonLink
           variant="outline"
           className="h-auto justify-start py-3"
-          render={<Link href="/dashboard/admin/transactions" />}
+          href="/dashboard/admin/transactions"
         >
           <CreditCard className="size-4" />
           View Transactions
-        </Button>
+        </ButtonLink>
       </section>
     </div>
   );

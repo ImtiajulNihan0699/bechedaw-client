@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { ArrowRight, PackageOpen } from "lucide-react";
 
+import ButtonLink from "@/components/shared/ButtonLink";
 import ErrorState from "@/components/shared/ErrorState";
 import ListingCard from "@/components/shared/ListingCard";
-import { Button } from "@/components/ui/button";
 import { ListingCardSkeleton } from "@/components/shared/Skeletons";
 import { fetchFeaturedListings } from "@/lib/api/listings";
 import { useAsyncData } from "@/lib/use-async-data";
@@ -73,12 +73,12 @@ export default function FeaturedListings() {
                 as the community adds items.
               </p>
 
-              <Button
+              <ButtonLink
                 className="mt-5"
-                render={<Link href="/dashboard/user/become-seller" />}
+                href="/dashboard/user/become-seller"
               >
                 Become a Seller
-              </Button>
+              </ButtonLink>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

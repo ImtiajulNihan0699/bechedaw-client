@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Package, PlusCircle, Play, Pause, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import ButtonLink from "@/components/shared/ButtonLink";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import EmptyState from "@/components/shared/EmptyState";
 import ErrorState from "@/components/shared/ErrorState";
@@ -96,10 +97,10 @@ export default function SellerListingsPage() {
         title="Your Listings"
         description="Everything you have put up for sale."
         action={
-          <Button render={<Link href="/dashboard/seller/listings/create" />}>
+          <ButtonLink href="/dashboard/seller/listings/create">
             <PlusCircle className="size-4" />
             Create Listing
-          </Button>
+          </ButtonLink>
         }
       />
 
@@ -117,10 +118,10 @@ export default function SellerListingsPage() {
           title="You have no listings yet"
           description="Create your first listing and it will appear here."
           action={
-            <Button render={<Link href="/dashboard/seller/listings/create" />}>
+            <ButtonLink href="/dashboard/seller/listings/create">
               <PlusCircle className="size-4" />
               Create Listing
-            </Button>
+            </ButtonLink>
           }
         />
       ) : (

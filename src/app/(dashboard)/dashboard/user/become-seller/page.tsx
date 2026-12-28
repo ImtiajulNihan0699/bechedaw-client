@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
 
+import ButtonLink from "@/components/shared/ButtonLink";
 import PageHeader from "@/components/shared/PageHeader";
 import SellerApplicationForm from "@/components/seller/SellerApplicationForm";
 import StatusBadge from "@/components/shared/StatusBadge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth-client";
@@ -120,9 +120,9 @@ export default function BecomeSellerPage() {
         >
           <p>Your seller dashboard is ready.</p>
 
-          <Button className="mt-3" render={<Link href="/dashboard/seller" />}>
+          <ButtonLink className="mt-3" href="/dashboard/seller">
             Go to Seller Dashboard
-          </Button>
+          </ButtonLink>
         </StatusCard>
       ) : status === "rejected" ? (
         <>

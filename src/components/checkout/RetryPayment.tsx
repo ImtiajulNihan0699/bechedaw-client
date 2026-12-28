@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 
+import ButtonLink from "@/components/shared/ButtonLink";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { createCheckoutSession } from "@/lib/api/payments";
@@ -71,16 +71,16 @@ export default function RetryPayment() {
             </Button>
           ) : null}
 
-          <Button
+          <ButtonLink
             variant="outline"
-            render={<Link href="/dashboard/user/orders" />}
+            href="/dashboard/user/orders"
           >
             View Your Orders
-          </Button>
+          </ButtonLink>
 
-          <Button variant="ghost" render={<Link href="/listings" />}>
+          <ButtonLink variant="ghost" href="/listings">
             Keep Browsing
-          </Button>
+          </ButtonLink>
         </div>
       </CardContent>
     </Card>
