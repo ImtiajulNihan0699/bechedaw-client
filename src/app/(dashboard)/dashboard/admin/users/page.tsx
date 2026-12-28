@@ -21,12 +21,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { TableSkeleton } from "@/components/shared/Skeletons";
-import { fetchUsers, updateUserRole } from "@/lib/api/users";
+import {
+  fetchUsers,
+  updateUserAccountStatus,
+  updateUserRole,
+} from "@/lib/api/users";
 import { getErrorMessage } from "@/lib/api-client";
 import { authClient, requireClientToken } from "@/lib/auth-client";
 import { formatDate } from "@/lib/format";
 import { useAsyncData } from "@/lib/use-async-data";
-import type { ManagedUser, UserRole } from "@/types";
+import type { AccountStatus, ManagedUser, UserRole } from "@/types";
 
 export default function AdminUsersPage() {
   const { data: session } = authClient.useSession();
@@ -42,6 +46,7 @@ export default function AdminUsersPage() {
     role: UserRole;
   } | null>(null);
   const [working, setWorking] = useState(false);
+  const [suspending, setSuspending] = useState<string | null>(null);
 
   const users = (data ?? []).filter((user) => {
     const term = search.trim().toLowerCase();
@@ -79,6 +84,32 @@ export default function AdminUsersPage() {
     }
   }
 
+  /** Suspends or reactivates an account; the backend enforces the rest. */
+  async function handleAccountStatus(
+    user: ManagedUser,
+    accountStatus: AccountStatus
+  ) {
+    setSuspending(user._id);
+
+    try {
+      const token = await requireClientToken();
+
+      await updateUserAccountStatus(user._id, accountStatus, token);
+
+      toast.success(
+        accountStatus === "suspended"
+          ? `${user.name}'s account is suspended.`
+          : `${user.name}'s account is active again.`
+      );
+
+      reload();
+    } catch (cause) {
+      toast.error(getErrorMessage(cause));
+    } finally {
+      setSuspending(null);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -103,7 +134,7 @@ export default function AdminUsersPage() {
       </div>
 
       {loading ? (
-        <TableSkeleton rows={6} columns={5} />
+        <TableSkeleton rows={6} columns={6} />
       ) : error ? (
         <ErrorState
           title="Users could not be loaded"
@@ -128,6 +159,7 @@ export default function AdminUsersPage() {
                 <TableHead>User</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead>Seller status</TableHead>
+                <TableHead>Account</TableHead>
                 <TableHead>Joined</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -171,6 +203,10 @@ export default function AdminUsersPage() {
                     <StatusBadge status={user.sellerStatus} />
                   </TableCell>
 
+                  <TableCell>
+                    <StatusBadge status={user.accountStatus ?? "active"} />
+                  </TableCell>
+
                   <TableCell className="whitespace-nowrap text-muted-foreground">
                     {formatDate(user.createdAt)}
                   </TableCell>
@@ -180,26 +216,39 @@ export default function AdminUsersPage() {
                       <span className="text-xs text-muted-foreground">
                         That&apos;s you
                       </span>
-                    ) : user.role === "admin" ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setPromoting({ user, role: "user" })
-                        }
-                      >
-                        Remove Admin
-                      </Button>
                     ) : (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setPromoting({ user, role: "admin" })
-                        }
-                      >
-                        Make Admin
-                      </Button>
+                      <div className="flex items-center justify-end gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={suspending === user._id}
+                          onClick={() =>
+                            handleAccountStatus(
+                              user,
+                              user.accountStatus === "suspended"
+                                ? "active"
+                                : "suspended"
+                            )
+                          }
+                        >
+                          {user.accountStatus === "suspended"
+                            ? "Reactivate"
+                            : "Suspend"}
+                        </Button>
+
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setPromoting({
+                              user,
+                              role: user.role === "admin" ? "user" : "admin",
+                            })
+                          }
+                        >
+                          {user.role === "admin" ? "Remove Admin" : "Make Admin"}
+                        </Button>
+                      </div>
                     )}
                   </TableCell>
                 </TableRow>

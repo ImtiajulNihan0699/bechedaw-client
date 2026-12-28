@@ -8,9 +8,10 @@ import ListingCard from "@/components/shared/ListingCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { askAssistant } from "@/lib/api/assistant";
+import { askAssistant, fetchAssistantStatus } from "@/lib/api/assistant";
 import { getErrorMessage } from "@/lib/api-client";
 import { getTokenFromClient } from "@/lib/auth-client";
+import { useAsyncData } from "@/lib/use-async-data";
 import type { Listing } from "@/types";
 
 type Turn = {
@@ -29,6 +30,11 @@ const SUGGESTIONS = [
 ];
 
 export default function AssistantChat() {
+  // The server says up front whether it has a Gemini key, so nobody has to
+  // type a question to find out that the assistant is switched off.
+  const status = useAsyncData("assistant-status", fetchAssistantStatus);
+  const unavailable = status.data?.available === false;
+
   const [turns, setTurns] = useState<Turn[]>([]);
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState(false);
@@ -82,6 +88,16 @@ export default function AssistantChat() {
 
   return (
     <div className="space-y-6">
+      {unavailable ? (
+        <p
+          role="status"
+          className="rounded-xl border border-border bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200"
+        >
+          The assistant is switched off on this server, so questions will not be
+          answered right now. You can still browse and search the listings.
+        </p>
+      ) : null}
+
       {turns.length === 0 ? (
         <Card>
           <CardContent className="space-y-4 py-8 text-center">
@@ -105,7 +121,7 @@ export default function AssistantChat() {
                   key={suggestion}
                   variant="outline"
                   size="sm"
-                  disabled={asking}
+                  disabled={asking || unavailable}
                   onClick={() => ask(suggestion)}
                 >
                   {suggestion}
@@ -178,11 +194,14 @@ export default function AssistantChat() {
           onChange={(event) => setQuestion(event.target.value)}
           placeholder="Ask about listings, prices or categories..."
           aria-label="Ask the Bechedaw assistant"
-          disabled={asking}
+          disabled={asking || unavailable}
           className="border-0 text-foreground shadow-none focus-visible:ring-0"
         />
 
-        <Button type="submit" disabled={asking || question.trim().length < 3}>
+        <Button
+          type="submit"
+          disabled={asking || unavailable || question.trim().length < 3}
+        >
           {asking ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (
