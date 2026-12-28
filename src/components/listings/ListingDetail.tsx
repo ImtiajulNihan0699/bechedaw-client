@@ -14,6 +14,7 @@ import { formatPrice } from "@/components/shared/Price";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchListing } from "@/lib/api/listings";
+import { listingAvailability } from "@/lib/listing-availability";
 import { formatCondition, formatDate } from "@/lib/format";
 import { useAsyncData } from "@/lib/use-async-data";
 
@@ -55,6 +56,9 @@ export default function ListingDetail({ id }: { id: string }) {
 
   const listing = data;
 
+  // Stock and moderation together, so a sold-out item never reads "Available".
+  const availability = listingAvailability(listing);
+
   return (
     <div className="space-y-12">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
@@ -66,7 +70,7 @@ export default function ListingDetail({ id }: { id: string }) {
         <div className="space-y-5">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge status={listing.status} />
+              <StatusBadge status={availability} />
 
               {listing.category ? (
                 <Link
@@ -173,7 +177,7 @@ export default function ListingDetail({ id }: { id: string }) {
         </div>
       </div>
 
-      <section className="space-y-4">
+      <section id="reviews" className="scroll-mt-24 space-y-4">
         <h2 className="text-xl font-bold text-foreground">Reviews</h2>
         <ListingReviews listingId={listing._id} />
       </section>

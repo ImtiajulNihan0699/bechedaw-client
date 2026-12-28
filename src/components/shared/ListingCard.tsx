@@ -3,12 +3,22 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
+import StarRating from "@/components/shared/StarRating";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { formatPrice } from "@/components/shared/Price";
-import type { Listing } from "@/types";
+import { listingAvailability } from "@/lib/listing-availability";
+import type { Listing, RatingSummary } from "@/types";
 
-export default function ListingCard({ listing }: { listing: Listing }) {
+export default function ListingCard({
+  listing,
+  summary,
+}: {
+  listing: Listing;
+  /** Undefined while ratings are still loading, so nothing is claimed early. */
+  summary?: RatingSummary | null;
+}) {
   const image = listing.images?.[0];
+  const availability = listingAvailability(listing);
 
   return (
     <Card className="group overflow-hidden p-0 transition-shadow hover:shadow-md">
@@ -28,9 +38,10 @@ export default function ListingCard({ listing }: { listing: Listing }) {
             </div>
           )}
 
-          {listing.status && listing.status !== "active" ? (
+          {/* Sold-out items stay in the results, clearly marked. */}
+          {availability !== "available" ? (
             <div className="absolute left-2 top-2">
-              <StatusBadge status={listing.status} />
+              <StatusBadge status={availability} />
             </div>
           ) : null}
         </div>
@@ -46,6 +57,30 @@ export default function ListingCard({ listing }: { listing: Listing }) {
         <p className="text-lg font-bold text-primary">
           {formatPrice(listing.price)}
         </p>
+
+        {summary ? (
+          summary.totalReviews > 0 ? (
+            <Link
+              href={`/listings/${listing._id}#reviews`}
+              className="flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-primary"
+            >
+              <StarRating
+                rating={summary.averageRating}
+                size="sm"
+                className="gap-0"
+              />
+              <span className="font-medium text-foreground">
+                {summary.averageRating.toFixed(1)}
+              </span>
+              <span>
+                ({summary.totalReviews}{" "}
+                {summary.totalReviews === 1 ? "review" : "reviews"})
+              </span>
+            </Link>
+          ) : (
+            <p className="text-xs text-muted-foreground">No reviews yet</p>
+          )
+        ) : null}
 
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span className="truncate">

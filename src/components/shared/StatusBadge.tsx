@@ -12,6 +12,11 @@ const styles: Record<string, string> = {
   inactive: "bg-zinc-200 text-zinc-700 dark:bg-zinc-500/25 dark:text-zinc-200",
   sold: "bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300",
 
+  // Stock, worked out from quantity rather than read from a single field.
+  sold_out: "bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300",
+  unavailable:
+    "bg-zinc-200 text-zinc-700 dark:bg-zinc-500/25 dark:text-zinc-200",
+
   // Moderation and applications
   pending:
     "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300",
