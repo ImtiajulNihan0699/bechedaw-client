@@ -1,10 +1,15 @@
+import PageHeader from "@/components/shared/PageHeader";
+import ListingForm from "@/components/listings/ListingForm";
+
 export default function CreateListingPage() {
   return (
-    <section className="space-y-3">
-      <h2 className="text-2xl font-bold text-foreground">Create Listing</h2>
-      <p className="text-sm text-muted-foreground">
-        The form to create a new listing will appear here soon.
-      </p>
-    </section>
+    <div className="max-w-3xl space-y-6">
+      <PageHeader
+        title="Create Listing"
+        description="Add an item for the Bechedaw community to buy."
+      />
+
+      <ListingForm />
+    </div>
   );
 }
