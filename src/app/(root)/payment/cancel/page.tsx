@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 
-import CheckoutResult from "@/components/checkout/CheckoutResult";
+import RetryPayment from "@/components/checkout/RetryPayment";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function CheckoutSuccessPage() {
+export default function PaymentCancelPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6 lg:px-8">
-      {/* The session id comes from the URL, so the result streams in here. */}
+      {/* The order id comes from the URL, so this streams in. */}
       <Suspense
         fallback={
           <Card>
@@ -19,7 +19,7 @@ export default function CheckoutSuccessPage() {
           </Card>
         }
       >
-        <CheckoutResult />
+        <RetryPayment />
       </Suspense>
     </div>
   );

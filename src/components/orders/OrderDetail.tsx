@@ -12,8 +12,11 @@ import StatusBadge from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "sonner";
 import { formatPrice } from "@/components/shared/Price";
 import { fetchOrder } from "@/lib/api/orders";
+import { createCheckoutSession } from "@/lib/api/payments";
+import { getErrorMessage } from "@/lib/api-client";
 import { formatDateTime, shortId } from "@/lib/format";
 import { requireClientToken } from "@/lib/auth-client";
 import { useAsyncData } from "@/lib/use-async-data";
@@ -26,6 +29,28 @@ export default function OrderDetail({ id }: { id: string }) {
   );
 
   const [reviewing, setReviewing] = useState(false);
+  const [paying, setPaying] = useState(false);
+
+  /** Starts a fresh Stripe Checkout Session for an order still unpaid. */
+  async function handlePay(orderId: string) {
+    setPaying(true);
+
+    try {
+      const token = await requireClientToken();
+      const session = await createCheckoutSession(orderId, token);
+
+      if (!session?.url) {
+        throw new Error(
+          "The server did not return a Stripe Checkout URL for this order."
+        );
+      }
+
+      window.location.assign(session.url);
+    } catch (cause) {
+      toast.error(getErrorMessage(cause));
+      setPaying(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -104,6 +129,21 @@ export default function OrderDetail({ id }: { id: string }) {
           </div>
         </CardContent>
       </Card>
+
+      {order.status === "pending_payment" ? (
+        <Card>
+          <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted-foreground">
+              This order has not been paid yet. Nothing is reserved until the
+              payment goes through.
+            </p>
+
+            <Button disabled={paying} onClick={() => handlePay(order._id)}>
+              {paying ? "Taking you to Stripe..." : "Pay Now"}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
 
       {address?.note ? (
         <Card>

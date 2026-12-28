@@ -104,7 +104,7 @@ function BuyForm({
       }
 
       // Hand the browser to Stripe's hosted page.
-      window.location.href = session.url;
+      window.location.assign(session.url);
     } catch (error) {
       toast.error(getErrorMessage(error));
       setWorking(false);
