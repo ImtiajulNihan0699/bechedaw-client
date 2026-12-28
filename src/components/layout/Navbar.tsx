@@ -8,8 +8,12 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import ThemeToggle from "@/components/layout/ThemeToggle";
+import CartLink from "@/components/layout/CartLink";
 import { authClient } from "@/lib/auth-client";
-import { getDashboardHref } from "@/lib/dashboard-navigation";
+import {
+  getDashboardHref,
+  getProfileHref,
+} from "@/lib/dashboard-navigation";
 
 import {
   Menu,
@@ -50,6 +54,7 @@ export default function Navbar() {
   const userRole = user?.role as string | null | undefined;
 
   const dashboardHref = getDashboardHref(user);
+  const profileHref = getProfileHref(user);
 
   function getRoleLabel(role?: string | null) {
     if (role === "admin") return "Administrator";
@@ -92,7 +97,7 @@ export default function Navbar() {
             alt="Bechedaw"
             width={240}
             height={80}
-            priority
+            preload
             className="h-auto w-40 object-contain"
           />
         </Link>
@@ -114,13 +119,15 @@ export default function Navbar() {
         <div className="hidden items-center gap-2 lg:flex">
           <ThemeToggle />
 
-          <Button
-            variant="ghost"
-            size="icon"
+          <Link
+            href="/listings"
             aria-label="Search listings"
+            className="inline-flex size-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted"
           >
             <Search className="size-5" />
-          </Button>
+          </Link>
+
+          <CartLink />
 
           {!isPending &&
             (user ? (
@@ -182,17 +189,14 @@ export default function Navbar() {
                       </div>
 
                       {/* Profile Settings */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsProfileOpen(false);
-                          toast.info("Profile settings coming soon!");
-                        }}
+                      <Link
+                        href={profileHref}
+                        onClick={() => setIsProfileOpen(false)}
                         className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted"
                       >
                         <Settings className="size-4" />
                         Profile Settings
-                      </button>
+                      </Link>
 
                       {/* Sign Out */}
                       <button
@@ -298,6 +302,14 @@ export default function Navbar() {
                 ))}
               </div>
 
+              {/* Mobile Cart */}
+              <div className="mt-4 flex items-center justify-between border-b border-border pb-4">
+                <span className="text-sm font-medium text-muted-foreground">
+                  Your cart
+                </span>
+                <CartLink onNavigate={() => setIsMenuOpen(false)} />
+              </div>
+
               {/* Mobile Theme Toggle */}
               <div className="mt-4 flex items-center justify-between border-b border-border pb-4">
                 <span className="text-sm font-medium text-muted-foreground">
@@ -327,7 +339,7 @@ export default function Navbar() {
                         className="w-full border-border"
                         onClick={() => {
                           setIsMenuOpen(false);
-                          toast.info("Profile settings coming soon!");
+                          router.push(profileHref);
                         }}
                       >
                         <Settings className="mr-2 size-4" />

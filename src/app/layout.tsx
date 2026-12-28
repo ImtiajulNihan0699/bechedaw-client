@@ -6,6 +6,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import ThemeProvider from "@/components/providers/ThemeProvider";
 
+
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],

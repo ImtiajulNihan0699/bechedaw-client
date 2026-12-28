@@ -88,3 +88,16 @@ export function getDashboardHref(user?: DashboardUser | null): string {
 
   return "/dashboard/user";
 }
+
+/** Where the "Profile Settings" entry should take this user. */
+export function getProfileHref(user?: DashboardUser | null): string {
+  const role = user?.role ?? "user";
+
+  if (role === "admin") return "/dashboard/admin";
+
+  if (role === "seller" && user?.sellerStatus === "approved") {
+    return "/dashboard/seller/profile";
+  }
+
+  return "/dashboard/user/profile";
+}
