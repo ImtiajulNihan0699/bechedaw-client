@@ -30,7 +30,7 @@ export default function SellerCTA() {
           </div>
 
           <Link
-            href="/register"
+            href="/signup"
             className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-brand-orange px-7 py-4 font-bold text-brand-dark shadow-sm transition-all hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
           >
             Become a Seller

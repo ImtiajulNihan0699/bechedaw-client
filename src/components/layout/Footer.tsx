@@ -1,18 +1,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Mail,
-  MapPin,
-  Phone,
-  ArrowUpRight,
-} from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
+
+import NewsletterSignup from "@/components/layout/NewsletterSignup";
 
 const quickLinks = [
   { name: "Home", href: "/" },
   { name: "Browse Listings", href: "/listings" },
   { name: "Categories", href: "/categories" },
   { name: "About Us", href: "/about" },
+  { name: "Assistant", href: "/assistant" },
   { name: "Contact Us", href: "/contact" },
 ];
 
@@ -162,21 +160,7 @@ export default function Footer() {
                 Get updates about new products and marketplace news.
               </p>
 
-              <div className="mt-3 flex items-center gap-2">
-                <input
-                  type="email"
-                  placeholder="Your email address"
-                  className="min-w-0 flex-1 rounded-md border border-input bg-card px-3 py-2.5 text-xs text-card-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-ring"
-                />
-
-                <button
-                  type="button"
-                  aria-label="Subscribe"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
-                >
-                  <ArrowUpRight size={18} />
-                </button>
-              </div>
+              <NewsletterSignup />
             </div>
           </div>
         </div>
