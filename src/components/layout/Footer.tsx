@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 
 import NewsletterSignup from "@/components/layout/NewsletterSignup";
+import ShareLinks from "@/components/layout/ShareLinks";
 
 const quickLinks = [
   { name: "Home", href: "/" },
@@ -45,40 +46,8 @@ export default function Footer() {
               quality products, and sell items with confidence.
             </p>
 
-            {/* Social Links */}
-            <div className="mt-5 flex items-center gap-3">
-              <a
-                href="#"
-                aria-label="Facebook"
-                className="flex size-9 items-center justify-center rounded-full bg-muted font-bold text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
-              >
-                f
-              </a>
-
-              <a
-                href="#"
-                aria-label="Instagram"
-                className="flex size-9 items-center justify-center rounded-full bg-muted font-bold text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
-              >
-                ◎
-              </a>
-
-              <a
-                href="#"
-                aria-label="LinkedIn"
-                className="flex size-9 items-center justify-center rounded-full bg-muted text-xs font-bold text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
-              >
-                in
-              </a>
-
-              <a
-                href="#"
-                aria-label="X"
-                className="flex size-9 items-center justify-center rounded-full bg-muted text-sm font-bold text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
-              >
-                X
-              </a>
-            </div>
+            {/* Share buttons, in place of accounts that do not exist yet */}
+            <ShareLinks />
           </div>
 
           {/* Quick Links */}
@@ -130,9 +99,12 @@ export default function Footer() {
             <div className="mt-5 space-y-4">
               <div className="flex items-start gap-3">
                 <Mail className="mt-0.5 size-4 shrink-0 text-primary" />
-                <span className="text-sm text-muted-foreground">
+                <a
+                  href="mailto:support@bechedaw.com"
+                  className="text-sm text-muted-foreground hover:text-primary hover:underline"
+                >
                   support@bechedaw.com
-                </span>
+                </a>
               </div>
 
               <div className="flex items-start gap-3">
