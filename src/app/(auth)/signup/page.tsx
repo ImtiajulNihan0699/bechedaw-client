@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { signUp } from "@/lib/auth-client";
+import { signUp, signInWithGoogle } from "@/lib/auth-client";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,9 +35,36 @@ import {
 export default function SignupPage() {
   const router = useRouter();
 
-  const [role, setRole] = useState<"user" | "seller">("user");
+  // Every account is created as a buyer. Choosing "sell" only decides where we
+  // send the person afterwards -- the seller role itself is granted by an
+  // administrator approving their application.
+  const [intent, setIntent] = useState<"buy" | "sell">("buy");
   const [image, setImage] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  async function handleGoogleSignup() {
+    setGoogleLoading(true);
+
+    try {
+      const result = await signInWithGoogle(
+        intent === "sell" ? "/dashboard/user/become-seller" : "/"
+      );
+
+      if (result.error) {
+        throw new Error(
+          result.error.message || "Google sign-up is unavailable."
+        );
+      }
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Could not start Google sign-up. Please try again."
+      );
+      setGoogleLoading(false);
+    }
+  }
 
   async function handleSignup(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -92,7 +119,6 @@ export default function SignupPage() {
         name,
         email,
         password,
-        role,
         ...(imageUrl ? { image: imageUrl } : {}),
       });
 
@@ -102,7 +128,10 @@ export default function SignupPage() {
 
       toast.success("Account created successfully!");
 
-      router.replace("/");
+      // Someone who joined to sell goes straight to the application form.
+      router.replace(
+        intent === "sell" ? "/dashboard/user/become-seller" : "/"
+      );
       router.refresh();
     } catch (err) {
       toast.error(
@@ -193,21 +222,25 @@ export default function SignupPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Account Type</Label>
+              <Label>What brings you to Bechedaw?</Label>
               <Select
-                value={role}
+                value={intent}
                 onValueChange={(value) =>
-                  setRole(value as "user" | "seller")
+                  setIntent(value as "buy" | "sell")
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select account type" />
+                  <SelectValue placeholder="Choose an option" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="user">Buyer</SelectItem>
-                  <SelectItem value="seller">Seller</SelectItem>
+                  <SelectItem value="buy">I want to buy</SelectItem>
+                  <SelectItem value="sell">I want to sell</SelectItem>
                 </SelectContent>
               </Select>
+              <p className="text-xs text-muted-foreground">
+                Everyone starts as a buyer. Choose selling and we will take you
+                to the seller application once your account is ready.
+              </p>
             </div>
 
             <div className="space-y-2">
@@ -231,7 +264,7 @@ export default function SignupPage() {
 
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || googleLoading}
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90 dark:bg-brand-teal dark:hover:bg-brand-teal/90"
             >
               {loading ? "Creating Account..." : "Create Account"}
@@ -248,8 +281,14 @@ export default function SignupPage() {
               </div>
             </div>
 
-            <Button type="button" variant="outline" className="w-full">
-              Continue with Google
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={handleGoogleSignup}
+              disabled={loading || googleLoading}
+            >
+              {googleLoading ? "Redirecting..." : "Continue with Google"}
             </Button>
 
             <p className="text-center text-sm text-muted-foreground">
