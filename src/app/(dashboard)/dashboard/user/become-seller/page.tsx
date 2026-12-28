@@ -1,55 +1,153 @@
 "use client";
 
+import Link from "next/link";
+import { CheckCircle2, Clock, XCircle } from "lucide-react";
+
+import PageHeader from "@/components/shared/PageHeader";
+import SellerApplicationForm from "@/components/seller/SellerApplicationForm";
+import StatusBadge from "@/components/shared/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth-client";
+import { requireClientToken } from "@/lib/auth-client";
+import { fetchMyApplication } from "@/lib/api/seller-applications";
+import { formatDate } from "@/lib/format";
+import { useAsyncData } from "@/lib/use-async-data";
+
+function StatusCard({
+  icon: Icon,
+  tone,
+  title,
+  children,
+}: {
+  icon: typeof Clock;
+  tone: "pending" | "approved" | "rejected";
+  title: string;
+  children: React.ReactNode;
+}) {
+  const tones = {
+    pending:
+      "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300",
+    approved:
+      "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300",
+    rejected: "bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-300",
+  };
+
+  return (
+    <Card>
+      <CardContent className="space-y-3">
+        <div className="flex items-center gap-3">
+          <div
+            className={`flex size-11 shrink-0 items-center justify-center rounded-lg ${tones[tone]}`}
+          >
+            <Icon className="size-5" />
+          </div>
+
+          <div className="min-w-0">
+            <h3 className="text-base font-semibold text-foreground">
+              {title}
+            </h3>
+            <StatusBadge status={tone} className="mt-1" />
+          </div>
+        </div>
+
+        <div className="text-sm text-muted-foreground">{children}</div>
+      </CardContent>
+    </Card>
+  );
+}
 
 export default function BecomeSellerPage() {
   const { data: session, isPending } = authClient.useSession();
-  const sellerStatus = (
+
+  const sessionStatus = (
     session?.user as { sellerStatus?: string | null } | undefined
   )?.sellerStatus;
 
-  if (isPending) {
+  // The application record is the source of truth; the session field is the
+  // fallback while the backend is still catching up.
+  const application = useAsyncData("my-seller-application", async () =>
+    fetchMyApplication(await requireClientToken())
+  );
+
+  if (isPending || application.loading) {
     return (
-      <p className="text-sm text-muted-foreground">
-        Loading application status...
-      </p>
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-40 w-full rounded-xl" />
+      </div>
     );
   }
 
-  if (sellerStatus === "pending") {
-    return (
-      <section className="space-y-3">
-        <h2 className="text-2xl font-bold text-foreground">
-          Seller Application Under Review
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Your application is pending approval. Seller dashboard access will
-          unlock once an administrator approves it.
-        </p>
-      </section>
-    );
-  }
-
-  if (sellerStatus === "rejected") {
-    return (
-      <section className="space-y-3">
-        <h2 className="text-2xl font-bold text-foreground">
-          Seller Application Not Approved
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Your seller application was not approved. Please contact support for
-          more information.
-        </p>
-      </section>
-    );
-  }
+  const status = application.data?.status ?? sessionStatus ?? "not_applicable";
 
   return (
-    <section className="space-y-3">
-      <h2 className="text-2xl font-bold text-foreground">Become a Seller</h2>
-      <p className="text-sm text-muted-foreground">
-        The seller application form will appear here soon.
-      </p>
-    </section>
+    <div className="max-w-2xl space-y-6">
+      <PageHeader
+        title="Become a Seller"
+        description="Sell your own items on Bechedaw once an administrator approves you."
+      />
+
+      {status === "pending" ? (
+        <StatusCard
+          icon={Clock}
+          tone="pending"
+          title="Your application is under review"
+        >
+          <p>
+            We received your application
+            {application.data?.createdAt
+              ? ` on ${formatDate(application.data.createdAt)}`
+              : ""}
+            . Seller tools unlock as soon as it is approved, and you will see
+            the change here.
+          </p>
+        </StatusCard>
+      ) : status === "approved" ? (
+        <StatusCard
+          icon={CheckCircle2}
+          tone="approved"
+          title="You are an approved seller"
+        >
+          <p>Your seller dashboard is ready.</p>
+
+          <Button className="mt-3" render={<Link href="/dashboard/seller" />}>
+            Go to Seller Dashboard
+          </Button>
+        </StatusCard>
+      ) : status === "rejected" ? (
+        <>
+          <StatusCard
+            icon={XCircle}
+            tone="rejected"
+            title="Your application was not approved"
+          >
+            <p>
+              An administrator reviewed your application and could not approve
+              it. You are welcome to apply again with more detail, or{" "}
+              <Link
+                href="/contact"
+                className="font-medium text-primary hover:underline"
+              >
+                contact support
+              </Link>{" "}
+              to find out more.
+            </p>
+          </StatusCard>
+
+          <SellerApplicationForm onSubmitted={application.reload} />
+        </>
+      ) : (
+        <SellerApplicationForm onSubmitted={application.reload} />
+      )}
+
+      {application.error && status === "not_applicable" ? (
+        <p className="text-xs text-muted-foreground">
+          We could not check for an existing application ({application.error}).
+          You can still submit the form above.
+        </p>
+      ) : null}
+    </div>
   );
 }

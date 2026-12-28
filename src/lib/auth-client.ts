@@ -54,3 +54,17 @@ export async function signInWithGoogle(callbackURL = "/") {
     callbackURL,
   });
 }
+
+/**
+ * Same as getTokenFromClient, but throws when nobody is signed in so callers
+ * can let their normal error handling show the message.
+ */
+export async function requireClientToken(): Promise<string> {
+  const token = await getTokenFromClient();
+
+  if (!token) {
+    throw new Error("Your session has expired. Please sign in again.");
+  }
+
+  return token;
+}

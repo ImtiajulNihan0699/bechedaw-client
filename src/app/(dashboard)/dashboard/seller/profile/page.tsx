@@ -1,10 +1,15 @@
+import PageHeader from "@/components/shared/PageHeader";
+import ProfileForm from "@/components/profile/ProfileForm";
+
 export default function SellerProfilePage() {
   return (
-    <section className="space-y-3">
-      <h2 className="text-2xl font-bold text-foreground">Seller Profile</h2>
-      <p className="text-sm text-muted-foreground">
-        Your seller profile details will appear here soon.
-      </p>
-    </section>
+    <div className="max-w-2xl space-y-6">
+      <PageHeader
+        title="Profile"
+        description="Update the name and photo shown on your Bechedaw account."
+      />
+
+      <ProfileForm />
+    </div>
   );
 }
