@@ -1,18 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Eye, EyeOff, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import ReviewCard from "@/components/reviews/ReviewCard";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import EmptyState from "@/components/shared/EmptyState";
 import ErrorState from "@/components/shared/ErrorState";
 import PageHeader from "@/components/shared/PageHeader";
-import StarRating from "@/components/shared/StarRating";
-import StatusBadge from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { TableSkeleton } from "@/components/shared/Skeletons";
 import {
   deleteReview,
@@ -21,21 +18,31 @@ import {
 } from "@/lib/api/reviews";
 import { getErrorMessage } from "@/lib/api-client";
 import { requireClientToken } from "@/lib/auth-client";
-import { formatDate } from "@/lib/format";
+import { contextForReview, loadReviewContexts } from "@/lib/review-context";
 import { useAsyncData } from "@/lib/use-async-data";
 import type { Review } from "@/types";
 
 export default function AdminReviewsPage() {
   const { data, error, loading, reload } = useAsyncData(
     "admin-reviews",
-    async () => fetchAllReviews(await requireClientToken())
+    async () => {
+      const token = await requireClientToken();
+      const reviews = await fetchAllReviews(token);
+
+      // An admin may read any listing, so product and seller names resolve
+      // even for listings that are hidden from the public feed.
+      const contexts = await loadReviewContexts(reviews, { token });
+
+      return { reviews, contexts };
+    }
   );
 
   const [pendingDelete, setPendingDelete] = useState<Review | null>(null);
   const [working, setWorking] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const reviews = data ?? [];
+  const reviews = data?.reviews ?? [];
+  const contexts = data?.contexts ?? {};
 
   async function handleVisibility(review: Review) {
     const next = review.status === "hidden" ? "visible" : "hidden";
@@ -109,39 +116,12 @@ export default function AdminReviewsPage() {
         <ul className="space-y-4">
           {reviews.map((review) => (
             <li key={review._id}>
-              <Card>
-                <CardContent className="space-y-3">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-foreground">
-                        {review.reviewer?.name ?? "Bechedaw buyer"}
-                      </p>
-
-                      {review.listingId ? (
-                        <Link
-                          href={`/listings/${review.listingId}`}
-                          className="text-xs text-primary hover:underline"
-                        >
-                          {review.listing?.title ?? "View listing"}
-                        </Link>
-                      ) : null}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <StatusBadge status={review.status ?? "visible"} />
-                      <span className="text-xs text-muted-foreground">
-                        {formatDate(review.createdAt)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <StarRating rating={review.rating} />
-
-                  <p className="text-sm text-muted-foreground">
-                    {review.comment}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+              <ReviewCard
+                review={review}
+                context={contextForReview(review, contexts)}
+                reviewerName={review.reviewer?.name ?? "Bechedaw buyer"}
+                actions={
+                  <>
                     <Button
                       variant="outline"
                       size="sm"
@@ -169,9 +149,9 @@ export default function AdminReviewsPage() {
                       <Trash2 className="size-3.5" />
                       Delete
                     </Button>
-                  </div>
-                </CardContent>
-              </Card>
+                  </>
+                }
+              />
             </li>
           ))}
         </ul>

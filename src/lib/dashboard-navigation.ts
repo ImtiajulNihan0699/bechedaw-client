@@ -46,6 +46,7 @@ export const sellerDashboardRoutes: DashboardNavItem[] = [
   },
   { title: "Sales", href: "/dashboard/seller/sales", icon: ClipboardList },
   { title: "Purchases", href: "/dashboard/seller/purchases", icon: ShoppingBag },
+  { title: "Reviews", href: "/dashboard/seller/reviews", icon: Star },
   { title: "Profile", href: "/dashboard/seller/profile", icon: User },
 ];
 

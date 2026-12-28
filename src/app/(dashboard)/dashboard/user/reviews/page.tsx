@@ -1,28 +1,54 @@
 "use client";
 
-import Link from "next/link";
 import { Star } from "lucide-react";
 
+import ReviewCard from "@/components/reviews/ReviewCard";
 import ButtonLink from "@/components/shared/ButtonLink";
 import EmptyState from "@/components/shared/EmptyState";
 import ErrorState from "@/components/shared/ErrorState";
 import PageHeader from "@/components/shared/PageHeader";
-import StarRating from "@/components/shared/StarRating";
-import StatusBadge from "@/components/shared/StatusBadge";
-import { Card, CardContent } from "@/components/ui/card";
 import { TableSkeleton } from "@/components/shared/Skeletons";
+import { fetchMyOrders } from "@/lib/api/orders";
 import { fetchMyReviews } from "@/lib/api/reviews";
-import { formatDate } from "@/lib/format";
 import { requireClientToken } from "@/lib/auth-client";
+import { contextForReview, loadReviewContexts } from "@/lib/review-context";
 import { useAsyncData } from "@/lib/use-async-data";
 
 export default function UserReviewsPage() {
   const { data, error, loading, reload } = useAsyncData(
     "my-reviews",
-    async () => fetchMyReviews(await requireClientToken())
+    async () => {
+      const token = await requireClientToken();
+
+      const [reviews, orders] = await Promise.all([
+        fetchMyReviews(token),
+        fetchMyOrders(token),
+      ]);
+
+      /**
+       * An order keeps a snapshot of what was bought, so it still has the
+       * product name after the listing has sold out or been withdrawn. That is
+       * the common case here: a review only exists once an order completed.
+       */
+      const fallbackTitles: Record<string, string> = {};
+
+      for (const order of orders) {
+        if (order.listingId && order.listingTitle) {
+          fallbackTitles[order.listingId] = order.listingTitle;
+        }
+      }
+
+      const contexts = await loadReviewContexts(reviews, {
+        token,
+        fallbackTitles,
+      });
+
+      return { reviews, contexts };
+    }
   );
 
-  const reviews = data ?? [];
+  const reviews = data?.reviews ?? [];
+  const contexts = data?.contexts ?? {};
 
   return (
     <div className="space-y-6">
@@ -54,40 +80,10 @@ export default function UserReviewsPage() {
         <ul className="space-y-4">
           {reviews.map((review) => (
             <li key={review._id}>
-              <Card>
-                <CardContent className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    {review.listingId ? (
-                      <Link
-                        href={`/listings/${review.listingId}`}
-                        className="text-sm font-semibold text-foreground hover:text-primary hover:underline"
-                      >
-                        {review.listing?.title ?? "View listing"}
-                      </Link>
-                    ) : (
-                      <span className="text-sm font-semibold text-foreground">
-                        {review.listing?.title ?? "Listing"}
-                      </span>
-                    )}
-
-                    <div className="flex items-center gap-2">
-                      {review.status ? (
-                        <StatusBadge status={review.status} />
-                      ) : null}
-
-                      <span className="text-xs text-muted-foreground">
-                        {formatDate(review.createdAt)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <StarRating rating={review.rating} />
-
-                  <p className="text-sm text-muted-foreground">
-                    {review.comment}
-                  </p>
-                </CardContent>
-              </Card>
+              <ReviewCard
+                review={review}
+                context={contextForReview(review, contexts)}
+              />
             </li>
           ))}
         </ul>
