@@ -85,6 +85,12 @@ export type Listing = {
   /** Attached by the backend when listings are read. */
   category?: { _id: string; name: string; slug?: string } | null;
   seller?: ListingSeller | null;
+  /**
+   * Attached only if the backend starts returning a rating with the listing.
+   * Until then the frontend reads the summary endpoint instead; see
+   * src/lib/use-rating-summaries.ts.
+   */
+  reviewSummary?: RatingSummary | null;
 };
 
 export type OrderStatus =

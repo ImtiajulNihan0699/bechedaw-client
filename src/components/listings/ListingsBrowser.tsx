@@ -15,6 +15,7 @@ import { ListingGridSkeleton } from "@/components/shared/Skeletons";
 import { fetchCategories } from "@/lib/api/categories";
 import { fetchListings } from "@/lib/api/listings";
 import { useAsyncData } from "@/lib/use-async-data";
+import { useRatingSummaries } from "@/lib/use-rating-summaries";
 import type { ListingCondition, ListingQuery } from "@/types";
 
 const PAGE_SIZE = 12;
@@ -85,6 +86,9 @@ export default function ListingsBrowser({
 
   const listings = listingsState.data?.items ?? [];
   const total = listingsState.data?.pagination.total ?? 0;
+
+  // One batch of review summaries for the cards currently on screen.
+  const summaries = useRatingSummaries(listings);
 
   /** Filters live in the URL so a filtered view can be shared or reloaded. */
   function pushParams(next: Partial<FilterDraft & { page: number }>) {
@@ -168,7 +172,11 @@ export default function ListingsBrowser({
         <>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {listings.map((listing) => (
-              <ListingCard key={listing._id} listing={listing} />
+              <ListingCard
+                key={listing._id}
+                listing={listing}
+                summary={summaries[listing._id]}
+              />
             ))}
           </div>
 

@@ -9,6 +9,7 @@ import ListingCard from "@/components/shared/ListingCard";
 import { ListingCardSkeleton } from "@/components/shared/Skeletons";
 import { fetchFeaturedListings } from "@/lib/api/listings";
 import { useAsyncData } from "@/lib/use-async-data";
+import { useRatingSummaries } from "@/lib/use-rating-summaries";
 
 export default function FeaturedListings() {
   const { data, error, loading, reload } = useAsyncData(
@@ -17,6 +18,7 @@ export default function FeaturedListings() {
   );
 
   const listings = data ?? [];
+  const summaries = useRatingSummaries(listings);
 
   return (
     <section className="bg-background py-20 text-foreground sm:py-24">
@@ -83,7 +85,11 @@ export default function FeaturedListings() {
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {listings.map((listing) => (
-                <ListingCard key={listing._id} listing={listing} />
+                <ListingCard
+                  key={listing._id}
+                  listing={listing}
+                  summary={summaries[listing._id]}
+                />
               ))}
             </div>
           )}
