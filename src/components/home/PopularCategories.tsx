@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Tag } from "lucide-react";
 
+import CategoryIcon from "@/components/shared/CategoryIcon";
 import ErrorState from "@/components/shared/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchCategories } from "@/lib/api/categories";
@@ -74,7 +74,7 @@ export default function PopularCategories() {
                       TILE_COLORS[index % TILE_COLORS.length]
                     }`}
                   >
-                    <Tag className="size-8" />
+                    <CategoryIcon icon={category.icon} className="size-8" />
                   </div>
 
                   <h3 className="mt-4 text-sm font-bold text-card-foreground">

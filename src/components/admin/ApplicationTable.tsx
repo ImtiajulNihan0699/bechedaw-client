@@ -53,10 +53,10 @@ export default function ApplicationTable({
 
               <TableCell>
                 <p className="text-sm text-foreground">
-                  {application.userName ?? "—"}
+                  {application.applicant?.name ?? "—"}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {application.userEmail ?? ""}
+                  {application.applicant?.email ?? ""}
                 </p>
               </TableCell>
 

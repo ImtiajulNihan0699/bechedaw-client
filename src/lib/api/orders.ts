@@ -1,61 +1,56 @@
-import { apiRequest, toList } from "@/lib/api-client";
-import type { Order, OrderItem } from "@/types";
+import { apiItems, apiRequest } from "@/lib/api-client";
+import type { Order, OrderStatus, ShippingAddress } from "@/types";
 
 const BASE = "/api/orders";
 
-/** Orders belonging to the signed-in buyer. */
-export async function fetchMyOrders(token: string): Promise<Order[]> {
-  const payload = await apiRequest<unknown>(BASE, {
-    token,
-    query: { scope: "buyer" },
-  });
-
-  return toList<Order>(payload);
-}
-
-/** Orders containing listings owned by the signed-in seller. */
-export async function fetchSellerOrders(token: string): Promise<Order[]> {
-  const payload = await apiRequest<unknown>(BASE, {
-    token,
-    query: { scope: "seller" },
-  });
-
-  return toList<Order>(payload);
-}
-
-/** Every order, for administrators. */
-export async function fetchAllOrders(token: string): Promise<Order[]> {
-  const payload = await apiRequest<unknown>(BASE, {
-    token,
-    query: { scope: "all" },
-  });
-
-  return toList<Order>(payload);
-}
-
-export async function fetchOrder(id: string, token: string): Promise<Order> {
-  const payload = await apiRequest<unknown>(`${BASE}/${id}`, { token });
-
-  const record = payload as { data?: Order } | Order;
-
-  return ((record as { data?: Order }).data ?? record) as Order;
-}
-
 export type CreateOrderInput = {
-  items: Pick<OrderItem, "listingId" | "quantity">[];
-  shippingAddress?: string;
+  listingId: string;
+  quantity: number;
+  shippingAddress: ShippingAddress;
 };
 
+/**
+ * Creates an order for a single listing. Any price sent here is ignored: the
+ * backend computes unitPrice and totalAmount from the listing record.
+ */
 export function createOrder(input: CreateOrderInput, token: string) {
   return apiRequest<Order>(BASE, { method: "POST", body: input, token });
 }
 
+/** The signed-in buyer's own order history. */
+export function fetchMyOrders(
+  token: string,
+  status?: OrderStatus
+): Promise<Order[]> {
+  return apiItems<Order>(`${BASE}/my`, {
+    token,
+    query: { status, limit: 100 },
+  });
+}
+
+/** Orders placed against the signed-in seller's listings. */
+export function fetchSellerOrders(token: string): Promise<Order[]> {
+  return apiItems<Order>(`${BASE}/seller`, { token, query: { limit: 100 } });
+}
+
+/** Every order, for administrators. */
+export function fetchAllOrders(token: string): Promise<Order[]> {
+  return apiItems<Order>(`${BASE}/admin/all`, {
+    token,
+    query: { limit: 100 },
+  });
+}
+
+export function fetchOrder(id: string, token: string): Promise<Order> {
+  return apiRequest<Order>(`${BASE}/${id}`, { token });
+}
+
 export function updateOrderStatus(
   id: string,
-  status: Order["status"],
+  status: OrderStatus,
   token: string
 ) {
-  return apiRequest<Order>(`${BASE}/${id}`, {
+  return apiRequest<Order>(`${BASE}/${id}/status`, {
     method: "PATCH",
     body: { status },
     token,

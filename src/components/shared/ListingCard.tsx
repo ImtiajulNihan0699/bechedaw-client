@@ -28,7 +28,7 @@ export default function ListingCard({ listing }: { listing: Listing }) {
             </div>
           )}
 
-          {listing.status && listing.status !== "available" ? (
+          {listing.status && listing.status !== "active" ? (
             <div className="absolute left-2 top-2">
               <StatusBadge status={listing.status} />
             </div>
@@ -49,7 +49,7 @@ export default function ListingCard({ listing }: { listing: Listing }) {
 
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span className="truncate">
-            {listing.categoryName ?? "Uncategorised"}
+            {listing.category?.name ?? "Uncategorised"}
           </span>
 
           {listing.location ? (

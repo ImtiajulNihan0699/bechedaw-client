@@ -11,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth-client";
 import { requireClientToken } from "@/lib/auth-client";
-import { fetchMyApplication } from "@/lib/api/seller-applications";
+import { fetchMyApplications } from "@/lib/api/seller-applications";
 import { formatDate } from "@/lib/format";
 import { useAsyncData } from "@/lib/use-async-data";
 
@@ -67,9 +67,17 @@ export default function BecomeSellerPage() {
 
   // The application record is the source of truth; the session field is the
   // fallback while the backend is still catching up.
-  const application = useAsyncData("my-seller-application", async () =>
-    fetchMyApplication(await requireClientToken())
+  const applications = useAsyncData("my-seller-applications", async () =>
+    fetchMyApplications(await requireClientToken())
   );
+
+  // The backend returns them newest first.
+  const application = {
+    data: applications.data?.[0] ?? null,
+    error: applications.error,
+    loading: applications.loading,
+    reload: applications.reload,
+  };
 
   if (isPending || application.loading) {
     return (
@@ -123,6 +131,12 @@ export default function BecomeSellerPage() {
             tone="rejected"
             title="Your application was not approved"
           >
+            {application.data?.adminNote ? (
+              <p className="mb-2 rounded-lg bg-muted p-3 text-foreground">
+                {application.data.adminNote}
+              </p>
+            ) : null}
+
             <p>
               An administrator reviewed your application and could not approve
               it. You are welcome to apply again with more detail, or{" "}

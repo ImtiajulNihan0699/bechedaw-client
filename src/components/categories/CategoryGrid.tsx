@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Tag } from "lucide-react";
 
+import CategoryIcon from "@/components/shared/CategoryIcon";
 import EmptyState from "@/components/shared/EmptyState";
 import ErrorState from "@/components/shared/ErrorState";
 import { Card, CardContent } from "@/components/ui/card";
@@ -54,20 +54,11 @@ export default function CategoryGrid() {
       {categories.map((category) => (
         <Link key={category._id} href={`/categories/${category._id}`}>
           <Card className="group h-full overflow-hidden p-0 transition-shadow hover:shadow-md">
-            <div className="relative aspect-video w-full overflow-hidden bg-muted">
-              {category.image ? (
-                <Image
-                  src={category.image}
-                  alt={category.name}
-                  fill
-                  sizes="(min-width: 1024px) 25vw, 50vw"
-                  className="object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center bg-primary/10 text-primary dark:bg-primary/20">
-                  <Tag className="size-7" />
-                </div>
-              )}
+            <div className="flex aspect-video w-full items-center justify-center bg-primary/10 text-primary dark:bg-primary/20">
+              <CategoryIcon
+                icon={category.icon}
+                className="size-8 transition-transform duration-300 group-hover:scale-110"
+              />
             </div>
 
             <CardContent className="p-4">
@@ -75,10 +66,9 @@ export default function CategoryGrid() {
                 {category.name}
               </h3>
 
-              {typeof category.listingCount === "number" ? (
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {category.listingCount}{" "}
-                  {category.listingCount === 1 ? "listing" : "listings"}
+              {category.description ? (
+                <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                  {category.description}
                 </p>
               ) : null}
             </CardContent>

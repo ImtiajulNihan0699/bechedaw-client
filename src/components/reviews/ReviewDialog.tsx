@@ -24,13 +24,14 @@ import { requireClientToken } from "@/lib/auth-client";
 export default function ReviewDialog({
   open,
   onOpenChange,
-  listingId,
+  orderId,
   listingTitle,
   onSubmitted,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  listingId: string;
+  /** Reviews are tied to the order that proves the purchase. */
+  orderId: string;
   listingTitle: string;
   onSubmitted?: () => void;
 }) {
@@ -55,7 +56,7 @@ export default function ReviewDialog({
       const token = await requireClientToken();
 
       await createReview(
-        { listingId, rating, comment: comment.trim() },
+        { orderId, rating, comment: comment.trim() },
         token
       );
 

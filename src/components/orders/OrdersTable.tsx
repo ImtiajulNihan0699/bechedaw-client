@@ -37,7 +37,7 @@ export default function OrdersTable({
           <TableRow>
             <TableHead>Order</TableHead>
             {showBuyer ? <TableHead>Buyer</TableHead> : null}
-            <TableHead>Items</TableHead>
+            <TableHead>Item</TableHead>
             <TableHead>Placed</TableHead>
             <TableHead>Total</TableHead>
             <TableHead>Status</TableHead>
@@ -56,15 +56,14 @@ export default function OrdersTable({
 
               {showBuyer ? (
                 <TableCell className="text-foreground">
-                  {order.buyerName ?? shortId(order.buyerId)}
+                  {order.buyer?.name ?? shortId(order.buyerId)}
                 </TableCell>
               ) : null}
 
               <TableCell className="max-w-56">
                 <span className="line-clamp-1 text-foreground">
-                  {order.items
-                    ?.map((item) => `${item.title} x${item.quantity}`)
-                    .join(", ") || "—"}
+                  {order.listingTitle}
+                  {order.quantity > 1 ? ` x${order.quantity}` : ""}
                 </span>
               </TableCell>
 

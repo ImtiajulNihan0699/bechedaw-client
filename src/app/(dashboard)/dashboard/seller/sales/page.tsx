@@ -23,14 +23,11 @@ import { fetchSellerOrders, updateOrderStatus } from "@/lib/api/orders";
 import { getErrorMessage } from "@/lib/api-client";
 import { requireClientToken } from "@/lib/auth-client";
 import { useAsyncData } from "@/lib/use-async-data";
-import type { Order } from "@/types";
-
-const NEXT_STATUS: { value: Order["status"]; label: string }[] = [
-  { value: "paid", label: "Paid" },
-  { value: "shipped", label: "Shipped" },
-  { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
-];
+import {
+  orderStatusLabel,
+  sellerNextStatuses,
+} from "@/lib/order-transitions";
+import type { Order, OrderStatus } from "@/types";
 
 export default function SellerSalesPage() {
   const { data, error, loading, reload } = useAsyncData(
@@ -42,12 +39,13 @@ export default function SellerSalesPage() {
 
   const orders = data ?? [];
 
-  const revenue = orders
-    .filter((order) => order.status !== "cancelled")
+  // Only orders the server has confirmed as paid count as earnings.
+  const earnings = orders
+    .filter((order) => order.paymentStatus === "paid")
     .reduce((total, order) => total + (order.totalAmount ?? 0), 0);
 
   const awaiting = orders.filter(
-    (order) => order.status === "paid" || order.status === "pending"
+    (order) => order.status === "paid" || order.status === "processing"
   ).length;
 
   async function handleStatusChange(order: Order, status: Order["status"]) {
@@ -58,7 +56,7 @@ export default function SellerSalesPage() {
 
       await updateOrderStatus(order._id, status, token);
 
-      toast.success(`Order marked as ${status}.`);
+      toast.success(`Order marked as ${orderStatusLabel(status)}.`);
       reload();
     } catch (cause) {
       toast.error(getErrorMessage(cause));
@@ -88,11 +86,11 @@ export default function SellerSalesPage() {
             value={orders.length}
             icon={ClipboardList}
           />
-          <StatCard label="Revenue" value={formatPrice(revenue)} />
+          <StatCard label="Paid earnings" value={formatPrice(earnings)} />
           <StatCard
             label="Needs action"
             value={awaiting}
-            hint="Paid or awaiting payment"
+            hint="Paid or being prepared"
           />
         </div>
       )}
@@ -115,29 +113,35 @@ export default function SellerSalesPage() {
         <OrdersTable
           orders={orders}
           showBuyer
-          renderActions={(order) => (
-            <Select
-              value={order.status}
-              onValueChange={(value) =>
-                handleStatusChange(order, value as Order["status"])
-              }
-            >
-              <SelectTrigger
-                className="h-8 w-36"
-                aria-label={`Change status of order ${order._id}`}
-                disabled={updating === order._id}
+          renderActions={(order) => {
+            const next = sellerNextStatuses(order.status);
+
+            if (next.length === 0) return null;
+
+            return (
+              <Select
+                value=""
+                onValueChange={(value) =>
+                  handleStatusChange(order, value as OrderStatus)
+                }
               >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {NEXT_STATUS.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
+                <SelectTrigger
+                  className="h-8 w-36"
+                  aria-label={`Move order ${order._id} forward`}
+                  disabled={updating === order._id}
+                >
+                  <SelectValue placeholder="Move to..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {next.map((status) => (
+                    <SelectItem key={status} value={status}>
+                      {orderStatusLabel(status)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            );
+          }}
         />
       )}
     </div>

@@ -17,7 +17,7 @@ import StatCard from "@/components/shared/StatCard";
 import { Button } from "@/components/ui/button";
 import { StatCardSkeleton, TableSkeleton } from "@/components/shared/Skeletons";
 import { formatPrice } from "@/components/shared/Price";
-import { fetchListings } from "@/lib/api/listings";
+import { fetchAllListings } from "@/lib/api/listings";
 import { fetchAllOrders } from "@/lib/api/orders";
 import { fetchAllApplications } from "@/lib/api/seller-applications";
 import { fetchUsers } from "@/lib/api/users";
@@ -30,7 +30,7 @@ export default function AdminDashboardPage() {
   );
 
   const listings = useAsyncData("admin-overview-listings", async () =>
-    fetchListings({ limit: 100 }, await requireClientToken())
+    fetchAllListings(await requireClientToken())
   );
 
   const orders = useAsyncData("admin-overview-orders", async () =>
@@ -47,8 +47,9 @@ export default function AdminDashboardPage() {
   const allUsers = users.data ?? [];
   const allOrders = orders.data ?? [];
 
+  // Only orders the server has confirmed as paid count as revenue.
   const revenue = allOrders
-    .filter((order) => order.status !== "cancelled")
+    .filter((order) => order.paymentStatus === "paid")
     .reduce((total, order) => total + (order.totalAmount ?? 0), 0);
 
   const pendingApplications = (applications.data ?? []).filter(
@@ -107,7 +108,7 @@ export default function AdminDashboardPage() {
 
           <StatCard
             label="Listings"
-            value={listings.data?.total ?? 0}
+            value={listings.data?.pagination.total ?? 0}
             icon={Package}
           />
 
@@ -118,9 +119,10 @@ export default function AdminDashboardPage() {
           />
 
           <StatCard
-            label="Gross revenue"
+            label="Paid revenue"
             value={formatPrice(revenue)}
             icon={Wallet}
+            hint="Orders Stripe has confirmed"
           />
         </div>
       )}

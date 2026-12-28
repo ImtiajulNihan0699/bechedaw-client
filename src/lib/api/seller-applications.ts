@@ -1,13 +1,18 @@
-import { apiRequest, toList } from "@/lib/api-client";
-import type { SellerApplication } from "@/types";
+import { apiItems, apiRequest } from "@/lib/api-client";
+import type {
+  ApplicationStatus,
+  SellerApplication,
+  SellerApplicationStatus,
+} from "@/types";
 
 const BASE = "/api/seller-applications";
 
 export type SellerApplicationInput = {
   shopName: string;
+  description: string;
   phone: string;
   address: string;
-  description: string;
+  website?: string;
 };
 
 export function submitSellerApplication(
@@ -21,40 +26,48 @@ export function submitSellerApplication(
   });
 }
 
-/** The signed-in user's own application, or null when they never applied. */
-export async function fetchMyApplication(
-  token: string
-): Promise<SellerApplication | null> {
-  const payload = await apiRequest<unknown>(BASE, {
-    token,
-    query: { scope: "mine" },
-  });
-
-  const items = toList<SellerApplication>(payload);
-
-  if (items.length > 0) return items[0];
-
-  const record = payload as { data?: SellerApplication } | null;
-
-  return record?.data ?? null;
-}
-
-export async function fetchAllApplications(
+/** The signed-in user's own applications, newest first. */
+export function fetchMyApplications(
   token: string
 ): Promise<SellerApplication[]> {
-  const payload = await apiRequest<unknown>(BASE, { token });
-
-  return toList<SellerApplication>(payload);
+  return apiItems<SellerApplication>(`${BASE}/me`, { token });
 }
 
-export function decideApplication(
+/** A compact summary of where the user stands, including whether they can sell. */
+export function fetchMyApplicationStatus(token: string) {
+  return apiRequest<SellerApplicationStatus>(`${BASE}/me/status`, { token });
+}
+
+export function fetchAllApplications(
+  token: string,
+  status?: ApplicationStatus
+): Promise<SellerApplication[]> {
+  return apiItems<SellerApplication>(BASE, {
+    token,
+    query: { status, limit: 100 },
+  });
+}
+
+export function approveApplication(
   id: string,
-  status: "approved" | "rejected",
-  token: string
+  token: string,
+  adminNote?: string
 ) {
-  return apiRequest<SellerApplication>(`${BASE}/${id}`, {
+  return apiRequest<SellerApplication>(`${BASE}/${id}/approve`, {
     method: "PATCH",
-    body: { status },
+    body: { adminNote },
+    token,
+  });
+}
+
+export function rejectApplication(
+  id: string,
+  token: string,
+  adminNote?: string
+) {
+  return apiRequest<SellerApplication>(`${BASE}/${id}/reject`, {
+    method: "PATCH",
+    body: { adminNote },
     token,
   });
 }

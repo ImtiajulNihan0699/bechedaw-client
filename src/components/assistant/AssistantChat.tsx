@@ -62,7 +62,7 @@ export default function AssistantChat() {
                 answer:
                   reply.answer?.trim() ||
                   "The assistant did not return an answer for that question.",
-                listings: reply.listings ?? [],
+                listings: reply.referencedListings ?? [],
               }
             : turn
         )

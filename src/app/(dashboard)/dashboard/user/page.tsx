@@ -30,17 +30,17 @@ export default function UserDashboardPage() {
 
   const orders = data ?? [];
 
-  const paidOrders = orders.filter(
-    (order) => order.status !== "cancelled"
-  );
-
-  const totalSpent = paidOrders.reduce(
-    (total, order) => total + (order.totalAmount ?? 0),
-    0
-  );
+  // Only what the server has confirmed as paid counts as spending.
+  const totalSpent = orders
+    .filter((order) => order.paymentStatus === "paid")
+    .reduce((total, order) => total + (order.totalAmount ?? 0), 0);
 
   const activeOrders = orders.filter(
-    (order) => order.status === "pending" || order.status === "paid" || order.status === "shipped"
+    (order) =>
+      order.status === "pending_payment" ||
+      order.status === "paid" ||
+      order.status === "processing" ||
+      order.status === "shipped"
   ).length;
 
   return (

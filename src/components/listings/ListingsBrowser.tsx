@@ -15,21 +15,25 @@ import { ListingGridSkeleton } from "@/components/shared/Skeletons";
 import { fetchCategories } from "@/lib/api/categories";
 import { fetchListings } from "@/lib/api/listings";
 import { useAsyncData } from "@/lib/use-async-data";
-import type { ListingQuery } from "@/types";
+import type { ListingCondition, ListingQuery } from "@/types";
 
 const PAGE_SIZE = 12;
+
+const SORTS = ["oldest", "price_asc", "price_desc", "title_asc"];
 
 function readDraft(params: URLSearchParams): FilterDraft {
   const sort = params.get("sort");
 
   return {
     search: params.get("search") ?? "",
-    categoryId: params.get("categoryId") ?? "",
+    category: params.get("category") ?? "",
     minPrice: params.get("minPrice") ?? "",
     maxPrice: params.get("maxPrice") ?? "",
+    condition: params.get("condition") ?? "",
+    location: params.get("location") ?? "",
     sort:
-      sort === "oldest" || sort === "price_asc" || sort === "price_desc"
-        ? sort
+      sort && SORTS.includes(sort)
+        ? (sort as FilterDraft["sort"])
         : "newest",
   };
 }
@@ -54,17 +58,20 @@ export default function ListingsBrowser({
 
   const page = Math.max(1, Number(searchParams.get("page") ?? 1) || 1);
   const applied = readDraft(searchParams);
-  const categoryId = lockedCategoryId ?? applied.categoryId;
+  const category = lockedCategoryId ?? applied.category;
 
   const [draft, setDraft] = useState<FilterDraft>(applied);
 
   const query: ListingQuery = {
     search: applied.search || undefined,
-    categoryId: categoryId || undefined,
+    category: category || undefined,
     minPrice: toNumber(applied.minPrice),
     maxPrice: toNumber(applied.maxPrice),
+    condition: (applied.condition || undefined) as
+      | ListingCondition
+      | undefined,
+    location: applied.location || undefined,
     sort: applied.sort,
-    status: "available",
     page,
     limit: PAGE_SIZE,
   };
@@ -74,10 +81,10 @@ export default function ListingsBrowser({
   );
 
   // A category list failure must not hide the listings themselves.
-  const categoriesState = useAsyncData("categories", fetchCategories);
+  const categoriesState = useAsyncData("categories", () => fetchCategories());
 
   const listings = listingsState.data?.items ?? [];
-  const total = listingsState.data?.total ?? 0;
+  const total = listingsState.data?.pagination.total ?? 0;
 
   /** Filters live in the URL so a filtered view can be shared or reloaded. */
   function pushParams(next: Partial<FilterDraft & { page: number }>) {
@@ -88,10 +95,12 @@ export default function ListingsBrowser({
       ["search", merged.search],
       ["minPrice", merged.minPrice],
       ["maxPrice", merged.maxPrice],
+      ["condition", merged.condition],
+      ["location", merged.location],
       ["sort", merged.sort === "newest" ? "" : merged.sort],
     ];
 
-    if (!lockedCategoryId) entries.push(["categoryId", merged.categoryId]);
+    if (!lockedCategoryId) entries.push(["category", merged.category]);
 
     for (const [key, value] of entries) {
       if (value) params.set(key, value);
@@ -113,9 +122,11 @@ export default function ListingsBrowser({
   function handleReset() {
     setDraft({
       search: "",
-      categoryId: lockedCategoryId ?? "",
+      category: lockedCategoryId ?? "",
       minPrice: "",
       maxPrice: "",
+      condition: "",
+      location: "",
       sort: "newest",
     });
 
@@ -132,6 +143,7 @@ export default function ListingsBrowser({
         draft={draft}
         categories={categoriesState.data ?? []}
         categoriesLoading={categoriesState.loading}
+        hideCategory={Boolean(lockedCategoryId)}
         onChange={(next) => setDraft((current) => ({ ...current, ...next }))}
         onApply={() => pushParams({ page: 1 })}
         onReset={handleReset}

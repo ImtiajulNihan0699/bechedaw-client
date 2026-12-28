@@ -17,7 +17,7 @@ import { TableSkeleton } from "@/components/shared/Skeletons";
 import {
   deleteReview,
   fetchAllReviews,
-  updateReviewStatus,
+  moderateReview,
 } from "@/lib/api/reviews";
 import { getErrorMessage } from "@/lib/api-client";
 import { requireClientToken } from "@/lib/auth-client";
@@ -45,7 +45,7 @@ export default function AdminReviewsPage() {
     try {
       const token = await requireClientToken();
 
-      await updateReviewStatus(review._id, next, token);
+      await moderateReview(review._id, next, token);
 
       toast.success(
         next === "hidden" ? "Review hidden from buyers." : "Review restored."
@@ -114,7 +114,7 @@ export default function AdminReviewsPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-foreground">
-                        {review.authorName ?? "Bechedaw buyer"}
+                        {review.reviewer?.name ?? "Bechedaw buyer"}
                       </p>
 
                       {review.listingId ? (
@@ -122,7 +122,7 @@ export default function AdminReviewsPage() {
                           href={`/listings/${review.listingId}`}
                           className="text-xs text-primary hover:underline"
                         >
-                          {review.listingTitle ?? "View listing"}
+                          {review.listing?.title ?? "View listing"}
                         </Link>
                       ) : null}
                     </div>

@@ -1,26 +1,27 @@
-import { apiRequest, toList } from "@/lib/api-client";
+import { apiItems, apiRequest } from "@/lib/api-client";
 import type { Category } from "@/types";
 
 const BASE = "/api/categories";
 
-export async function fetchCategories(): Promise<Category[]> {
-  const payload = await apiRequest<unknown>(BASE);
-
-  return toList<Category>(payload);
+export function fetchCategories(
+  options: { includeInactive?: boolean; token?: string | null } = {}
+): Promise<Category[]> {
+  return apiItems<Category>(BASE, {
+    token: options.token,
+    query: options.includeInactive ? { includeInactive: "true" } : undefined,
+  });
 }
 
-export async function fetchCategory(id: string): Promise<Category> {
-  const payload = await apiRequest<unknown>(`${BASE}/${id}`);
-
-  const record = payload as { data?: Category } | Category;
-
-  return ((record as { data?: Category }).data ?? record) as Category;
+export function fetchCategory(id: string): Promise<Category> {
+  return apiRequest<Category>(`${BASE}/${id}`);
 }
 
 export type CategoryInput = {
   name: string;
   description?: string;
-  image?: string;
+  /** A short icon name, not an image URL. */
+  icon?: string;
+  isActive?: boolean;
 };
 
 export function createCategory(input: CategoryInput, token: string) {
@@ -40,5 +41,5 @@ export function updateCategory(
 }
 
 export function deleteCategory(id: string, token: string) {
-  return apiRequest<void>(`${BASE}/${id}`, { method: "DELETE", token });
+  return apiRequest<null>(`${BASE}/${id}`, { method: "DELETE", token });
 }

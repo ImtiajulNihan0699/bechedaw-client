@@ -32,20 +32,14 @@ import {
 import { getErrorMessage } from "@/lib/api-client";
 import { requireClientToken } from "@/lib/auth-client";
 import { useAsyncData } from "@/lib/use-async-data";
-import type { Listing } from "@/types";
+import type { Listing, ListingCondition } from "@/types";
 
-const CONDITIONS = [
+/** The conditions the backend accepts. */
+const CONDITIONS: { value: ListingCondition; label: string }[] = [
   { value: "new", label: "New" },
   { value: "like_new", label: "Like new" },
-  { value: "good", label: "Good" },
-  { value: "fair", label: "Fair" },
   { value: "used", label: "Used" },
-];
-
-const STATUSES = [
-  { value: "available", label: "Available" },
-  { value: "sold", label: "Sold" },
-  { value: "removed", label: "Removed" },
+  { value: "refurbished", label: "Refurbished" },
 ];
 
 export default function ListingForm({ listing }: { listing?: Listing }) {
@@ -59,10 +53,16 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
   const [price, setPrice] = useState(
     listing?.price != null ? String(listing.price) : ""
   );
-  const [categoryId, setCategoryId] = useState(listing?.categoryId ?? "");
-  const [condition, setCondition] = useState(listing?.condition ?? "good");
+  const [categoryId, setCategoryId] = useState(
+    listing?.categoryId ?? listing?.category?._id ?? ""
+  );
+  const [condition, setCondition] = useState<ListingCondition>(
+    listing?.condition ?? "used"
+  );
   const [location, setLocation] = useState(listing?.location ?? "");
-  const [status, setStatus] = useState(listing?.status ?? "available");
+  const [quantity, setQuantity] = useState(
+    listing?.quantity != null ? String(listing.quantity) : "1"
+  );
   const [images, setImages] = useState<string[]>(listing?.images ?? []);
   const [saving, setSaving] = useState(false);
 
@@ -70,6 +70,7 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
     event.preventDefault();
 
     const priceValue = Number(price);
+    const quantityValue = Number(quantity);
 
     if (title.trim().length < 5) {
       toast.error("Give the listing a title of at least 5 characters.");
@@ -86,8 +87,18 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
       return;
     }
 
+    if (!Number.isInteger(quantityValue) || quantityValue < 1) {
+      toast.error("Enter how many you have -- at least one.");
+      return;
+    }
+
     if (!categoryId) {
       toast.error("Choose a category for this listing.");
+      return;
+    }
+
+    if (location.trim().length < 2) {
+      toast.error("Tell buyers where the item is.");
       return;
     }
 
@@ -105,19 +116,23 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
         title: title.trim(),
         description: description.trim(),
         price: priceValue,
+        quantity: quantityValue,
         images,
         categoryId,
         condition,
-        location: location.trim() || undefined,
-        status,
+        location: location.trim(),
       };
 
       if (isEdit && listing) {
         await updateListing(listing._id, payload, token);
-        toast.success("Listing updated.");
+        toast.success(
+          "Listing updated. Changes to the title, description or photos go back to an administrator for review."
+        );
       } else {
         await createListing(payload, token);
-        toast.success("Listing published.");
+        toast.success(
+          "Listing submitted. It goes live once an administrator approves it."
+        );
       }
 
       router.push("/dashboard/seller/listings");
@@ -217,11 +232,26 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="listing-quantity">Quantity</Label>
+              <Input
+                id="listing-quantity"
+                type="number"
+                min={1}
+                step={1}
+                inputMode="numeric"
+                value={quantity}
+                onChange={(event) => setQuantity(event.target.value)}
+                className="text-foreground"
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="listing-condition">Condition</Label>
               <Select
                 value={condition}
                 onValueChange={(value) =>
-                  setCondition(value as typeof condition)
+                  setCondition(value as ListingCondition)
                 }
               >
                 <SelectTrigger id="listing-condition" className="w-full">
@@ -245,32 +275,18 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
                 onChange={(event) => setLocation(event.target.value)}
                 placeholder="e.g. Dhanmondi, Dhaka"
                 className="text-foreground"
+                required
               />
             </div>
           </div>
 
-          {isEdit ? (
-            <div className="space-y-2 sm:max-w-56">
-              <Label htmlFor="listing-status">Status</Label>
-              <Select
-                value={status}
-                onValueChange={(value) => setStatus(value as typeof status)}
-              >
-                <SelectTrigger id="listing-status" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {STATUSES.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          ) : null}
-
           <ImageUploadField value={images} onChange={setImages} max={4} />
+
+          <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
+            Every listing is reviewed by an administrator before buyers can see
+            it. You can switch it between available and paused from your
+            listings page once it is approved.
+          </p>
 
           <div className="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row">
             <Button type="submit" disabled={saving}>

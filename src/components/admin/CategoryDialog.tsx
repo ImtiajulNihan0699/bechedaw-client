@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-import ImageUploadField from "@/components/shared/ImageUploadField";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,6 +15,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { createCategory, updateCategory } from "@/lib/api/categories";
 import { getErrorMessage } from "@/lib/api-client";
@@ -33,9 +39,8 @@ function CategoryFields({
 }) {
   const [name, setName] = useState(category?.name ?? "");
   const [description, setDescription] = useState(category?.description ?? "");
-  const [images, setImages] = useState<string[]>(
-    category?.image ? [category.image] : []
-  );
+  const [icon, setIcon] = useState(category?.icon ?? "");
+  const [isActive, setIsActive] = useState(category?.isActive !== false);
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -54,7 +59,8 @@ function CategoryFields({
       const payload = {
         name: name.trim(),
         description: description.trim() || undefined,
-        image: images[0],
+        icon: icon.trim() || undefined,
+        isActive,
       };
 
       if (category) {
@@ -100,13 +106,37 @@ function CategoryFields({
         />
       </div>
 
-      <ImageUploadField
-        value={images}
-        onChange={setImages}
-        max={1}
-        label="Cover Image"
-        description="One photo shown on the categories page."
-      />
+      <div className="space-y-2">
+        <Label htmlFor="category-icon">Icon Name</Label>
+        <Input
+          id="category-icon"
+          value={icon}
+          onChange={(event) => setIcon(event.target.value)}
+          placeholder="e.g. laptop, fashion, books"
+          className="text-foreground"
+        />
+        <p className="text-xs text-muted-foreground">
+          A short name, not an image. Known names include laptop, phone,
+          fashion, books, furniture, sports, vehicles, home, beauty, pets,
+          games, tools, music, food and baby. Anything else shows a tag.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="category-active">Visibility</Label>
+        <Select
+          value={isActive ? "active" : "hidden"}
+          onValueChange={(value) => setIsActive(value === "active")}
+        >
+          <SelectTrigger id="category-active" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="active">Shown to buyers</SelectItem>
+            <SelectItem value="hidden">Hidden</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
       <DialogFooter>
         <DialogClose render={<Button variant="outline" disabled={saving} />}>

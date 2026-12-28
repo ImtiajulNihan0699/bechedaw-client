@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/table";
 import { StatCardSkeleton, TableSkeleton } from "@/components/shared/Skeletons";
 import { formatPrice } from "@/components/shared/Price";
-import { fetchPayments } from "@/lib/api/payments";
+import { fetchAllPayments } from "@/lib/api/payments";
 import { requireClientToken } from "@/lib/auth-client";
 import { formatDateTime, shortId } from "@/lib/format";
 import { useAsyncData } from "@/lib/use-async-data";
@@ -26,16 +26,14 @@ import { useAsyncData } from "@/lib/use-async-data";
 export default function AdminTransactionsPage() {
   const { data, error, loading, reload } = useAsyncData(
     "admin-payments",
-    async () => fetchPayments(await requireClientToken())
+    async () => fetchAllPayments(await requireClientToken())
   );
 
   const payments = data ?? [];
 
-  const succeeded = payments.filter(
-    (payment) => payment.status === "succeeded"
-  );
+  const paid = payments.filter((payment) => payment.status === "paid");
 
-  const collected = succeeded.reduce(
+  const collected = paid.reduce(
     (total, payment) => total + (payment.amount ?? 0),
     0
   );
@@ -63,12 +61,9 @@ export default function AdminTransactionsPage() {
           />
           <StatCard label="Collected" value={formatPrice(collected)} />
           <StatCard
-            label="Failed or refunded"
+            label="Failed"
             value={
-              payments.filter(
-                (payment) =>
-                  payment.status === "failed" || payment.status === "refunded"
-              ).length
+              payments.filter((payment) => payment.status === "failed").length
             }
           />
         </div>
@@ -95,7 +90,7 @@ export default function AdminTransactionsPage() {
               <TableRow>
                 <TableHead>Payment</TableHead>
                 <TableHead>Order</TableHead>
-                <TableHead>Buyer</TableHead>
+                <TableHead>Buyer ID</TableHead>
                 <TableHead>Amount</TableHead>
                 <TableHead>When</TableHead>
                 <TableHead>Status</TableHead>
@@ -113,8 +108,8 @@ export default function AdminTransactionsPage() {
                     {shortId(payment.orderId)}
                   </TableCell>
 
-                  <TableCell className="text-sm text-foreground">
-                    {payment.buyerName ?? shortId(payment.buyerId)}
+                  <TableCell className="font-mono text-xs text-muted-foreground">
+                    {shortId(payment.buyerId)}
                   </TableCell>
 
                   <TableCell className="font-semibold whitespace-nowrap text-foreground">

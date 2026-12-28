@@ -1,14 +1,18 @@
 /**
  * One place for every call to the Bechedaw backend.
  *
- * Nothing else in the app should call fetch() against the API directly, so the
- * base URL, the Bearer token and error handling all stay in a single file.
+ * The backend answers with a fixed envelope:
+ *   success  { "success": true, "data": ... }
+ *   list     { "success": true, "data": [...], "pagination": {...} }
+ *   error    { "success": false, "message": "..." }
+ *
+ * This module unwraps that envelope so nothing else has to know about it.
  */
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
-/** Thrown for any non-2xx response, so callers can show a real message. */
+/** Thrown for any non-2xx response, carrying the backend's own message. */
 export class ApiError extends Error {
   status: number;
 
@@ -24,19 +28,22 @@ export type QueryValue = string | number | boolean | undefined | null;
 export type ApiRequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
-  /** Bearer token. Use getTokenFromClient() or getTokenFromServer(). */
+  /** Bearer token from getTokenFromClient() or getTokenFromServer(). */
   token?: string | null;
   query?: Record<string, QueryValue>;
-  /** Defaults to "no-store" so dashboard data is never stale. */
   cache?: RequestCache;
   signal?: AbortSignal;
 };
 
+type Envelope<T> = {
+  success?: boolean;
+  data?: T;
+  message?: string;
+  pagination?: import("@/types").Pagination;
+};
+
 function buildUrl(path: string, query?: Record<string, QueryValue>) {
-  const url = new URL(
-    path.startsWith("/") ? path : `/${path}`,
-    API_BASE_URL
-  );
+  const url = new URL(path.startsWith("/") ? path : `/${path}`, API_BASE_URL);
 
   if (query) {
     for (const [key, value] of Object.entries(query)) {
@@ -48,27 +55,22 @@ function buildUrl(path: string, query?: Record<string, QueryValue>) {
   return url.toString();
 }
 
-async function readError(response: Response): Promise<string> {
-  try {
-    const data = await response.json();
+function friendlyStatusMessage(status: number) {
+  if (status === 401) return "Please sign in to continue.";
+  if (status === 402) return "This payment has not been completed.";
+  if (status === 403) return "You do not have access to this.";
+  if (status === 404) return "We could not find what you asked for.";
+  if (status === 429) return "Too many requests. Please wait a moment.";
+  if (status === 503) return "This feature is not configured on the server.";
 
-    if (typeof data?.message === "string") return data.message;
-    if (typeof data?.error === "string") return data.error;
-  } catch {
-    // Body was not JSON; fall through to the generic message below.
-  }
-
-  if (response.status === 401) return "Please sign in to continue.";
-  if (response.status === 403) return "You do not have access to this.";
-  if (response.status === 404) return "We could not find what you asked for.";
-
-  return `Request failed (${response.status}).`;
+  return `Request failed (${status}).`;
 }
 
-export async function apiRequest<T>(
+/** Performs a request and returns the whole envelope. */
+export async function apiEnvelope<T>(
   path: string,
   options: ApiRequestOptions = {}
-): Promise<T> {
+): Promise<Envelope<T>> {
   const {
     method = "GET",
     body,
@@ -95,56 +97,76 @@ export async function apiRequest<T>(
     });
   } catch {
     throw new ApiError(
-      "Could not reach the Bechedaw server. Please try again.",
+      "Could not reach the Bechedaw server. Please check it is running and try again.",
       0
     );
   }
 
-  if (!response.ok) {
-    throw new ApiError(await readError(response), response.status);
-  }
-
-  if (response.status === 204) return undefined as T;
-
   const text = await response.text();
 
-  if (!text) return undefined as T;
+  let payload: Envelope<T> = {};
 
-  return JSON.parse(text) as T;
+  if (text) {
+    try {
+      payload = JSON.parse(text) as Envelope<T>;
+    } catch {
+      payload = {};
+    }
+  }
+
+  if (!response.ok) {
+    throw new ApiError(
+      payload.message || friendlyStatusMessage(response.status),
+      response.status
+    );
+  }
+
+  return payload;
 }
 
-/**
- * Backends differ on whether a list comes back bare or wrapped in
- * { data } / { items }. This normalises both without each page caring.
- */
-export function toList<T>(payload: unknown): T[] {
-  if (Array.isArray(payload)) return payload as T[];
+/** Performs a request and returns just the `data` field. */
+export async function apiRequest<T>(
+  path: string,
+  options: ApiRequestOptions = {}
+): Promise<T> {
+  const payload = await apiEnvelope<T>(path, options);
 
-  const record = payload as { data?: unknown; items?: unknown } | null;
-
-  if (Array.isArray(record?.data)) return record.data as T[];
-  if (Array.isArray(record?.items)) return record.items as T[];
-
-  return [];
+  return payload.data as T;
 }
 
-export function toPaginated<T>(
-  payload: unknown,
-  fallbackPage: number,
-  fallbackLimit: number
-) {
-  const items = toList<T>(payload);
+/** Performs a list request and returns the items with their pagination. */
+export async function apiList<T>(
+  path: string,
+  options: ApiRequestOptions = {}
+): Promise<import("@/types").Paginated<T>> {
+  const payload = await apiEnvelope<T[]>(path, options);
 
-  const record = payload as
-    | { total?: number; page?: number; limit?: number }
-    | null;
+  const items = Array.isArray(payload.data) ? payload.data : [];
+
+  const page = Number(options.query?.page ?? 1) || 1;
+  const limit = Number(options.query?.limit ?? items.length) || items.length;
 
   return {
     items,
-    total: typeof record?.total === "number" ? record.total : items.length,
-    page: typeof record?.page === "number" ? record.page : fallbackPage,
-    limit: typeof record?.limit === "number" ? record.limit : fallbackLimit,
+    pagination: payload.pagination ?? {
+      page,
+      limit,
+      total: items.length,
+      totalPages: 1,
+      hasNextPage: false,
+      hasPreviousPage: false,
+    },
   };
+}
+
+/** Performs a list request and returns only the items. */
+export async function apiItems<T>(
+  path: string,
+  options: ApiRequestOptions = {}
+): Promise<T[]> {
+  const { items } = await apiList<T>(path, options);
+
+  return items;
 }
 
 /** Turns any thrown value into a message that is safe to show a user. */

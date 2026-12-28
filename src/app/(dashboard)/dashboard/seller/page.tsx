@@ -15,19 +15,14 @@ import StatCard from "@/components/shared/StatCard";
 import { Button } from "@/components/ui/button";
 import { StatCardSkeleton, TableSkeleton } from "@/components/shared/Skeletons";
 import { formatPrice } from "@/components/shared/Price";
-import { fetchListings } from "@/lib/api/listings";
+import { fetchMyListings } from "@/lib/api/listings";
 import { fetchSellerOrders } from "@/lib/api/orders";
-import { authClient, requireClientToken } from "@/lib/auth-client";
+import { requireClientToken } from "@/lib/auth-client";
 import { useAsyncData } from "@/lib/use-async-data";
 
 export default function SellerDashboardPage() {
-  const { data: session } = authClient.useSession();
-  const sellerId = session?.user?.id;
-
-  const listings = useAsyncData(
-    `seller-overview-listings:${sellerId ?? ""}`,
-    async () =>
-      fetchListings({ sellerId, limit: 100 }, await requireClientToken())
+  const listings = useAsyncData("seller-overview-listings", async () =>
+    fetchMyListings(await requireClientToken())
   );
 
   const orders = useAsyncData("seller-overview-orders", async () =>
@@ -39,12 +34,19 @@ export default function SellerDashboardPage() {
   const allListings = listings.data?.items ?? [];
   const allOrders = orders.data ?? [];
 
-  const activeListings = allListings.filter(
-    (listing) => listing.status === "available"
+  // Only approved listings are visible to buyers.
+  const liveListings = allListings.filter(
+    (listing) =>
+      listing.status === "active" && listing.moderationStatus === "approved"
   ).length;
 
-  const revenue = allOrders
-    .filter((order) => order.status !== "cancelled")
+  const awaitingReview = allListings.filter(
+    (listing) => listing.moderationStatus === "pending"
+  ).length;
+
+  // Only orders the server has confirmed as paid count as earnings.
+  const earnings = allOrders
+    .filter((order) => order.paymentStatus === "paid")
     .reduce((total, order) => total + (order.totalAmount ?? 0), 0);
 
   return (
@@ -79,9 +81,10 @@ export default function SellerDashboardPage() {
             icon={Package}
           />
           <StatCard
-            label="Available now"
-            value={activeListings}
+            label="Live now"
+            value={liveListings}
             icon={Package}
+            hint="Approved and available"
           />
           <StatCard
             label="Orders received"
@@ -89,12 +92,20 @@ export default function SellerDashboardPage() {
             icon={ClipboardList}
           />
           <StatCard
-            label="Revenue"
-            value={formatPrice(revenue)}
+            label="Paid earnings"
+            value={formatPrice(earnings)}
             icon={Wallet}
           />
         </div>
       )}
+
+      {!loading && awaitingReview > 0 ? (
+        <p className="rounded-xl border border-border bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+          {awaitingReview} of your{" "}
+          {awaitingReview === 1 ? "listings is" : "listings are"} waiting for an
+          administrator to approve. Buyers cannot see them yet.
+        </p>
+      ) : null}
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">

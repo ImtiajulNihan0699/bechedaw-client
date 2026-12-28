@@ -1,13 +1,9 @@
 /**
- * Shared data shapes for the Bechedaw frontend.
+ * Data shapes returned by the Bechedaw backend (bechedaw-server).
  *
- * The backend mounts these resources in bechedaw-server/src/routes/index.js:
- *   /api/users  /api/categories  /api/listings  /api/orders
- *   /api/payments  /api/reviews  /api/seller-applications
- *
- * The mount paths above are fixed by the backend. The field names below are the
- * contract the frontend reads; if the backend names a field differently, change
- * it here and in src/lib/api/ only -- no page or component reads raw JSON.
+ * These mirror the documented API contract in that repository's README and the
+ * document builders in src/module/<feature>/model.js. Every endpoint answers
+ * with { success, data } and list endpoints add a `pagination` object.
  */
 
 export type UserRole = "user" | "seller" | "admin";
@@ -18,6 +14,8 @@ export type SellerStatus =
   | "approved"
   | "rejected";
 
+export type AccountStatus = "active" | "suspended";
+
 export type SessionUser = {
   id: string;
   name: string;
@@ -25,106 +23,6 @@ export type SessionUser = {
   image?: string | null;
   role: UserRole;
   sellerStatus: SellerStatus;
-  createdAt?: string;
-};
-
-export type Category = {
-  _id: string;
-  name: string;
-  slug?: string;
-  description?: string;
-  image?: string | null;
-  listingCount?: number;
-};
-
-export type ListingStatus = "available" | "sold" | "pending" | "removed";
-
-export type ListingCondition = "new" | "like_new" | "good" | "fair" | "used";
-
-export type Listing = {
-  _id: string;
-  title: string;
-  description: string;
-  price: number;
-  images: string[];
-  condition?: ListingCondition;
-  status: ListingStatus;
-  location?: string;
-  categoryId: string;
-  categoryName?: string;
-  sellerId: string;
-  sellerName?: string;
-  sellerImage?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
-};
-
-export type OrderStatus =
-  | "pending"
-  | "paid"
-  | "shipped"
-  | "completed"
-  | "cancelled";
-
-export type OrderItem = {
-  listingId: string;
-  title: string;
-  price: number;
-  quantity: number;
-  image?: string | null;
-  sellerId?: string;
-};
-
-export type Order = {
-  _id: string;
-  buyerId: string;
-  buyerName?: string;
-  items: OrderItem[];
-  totalAmount: number;
-  status: OrderStatus;
-  paymentStatus?: "unpaid" | "paid" | "refunded";
-  checkoutSessionId?: string;
-  shippingAddress?: string;
-  createdAt?: string;
-};
-
-export type Payment = {
-  _id: string;
-  orderId: string;
-  buyerId: string;
-  buyerName?: string;
-  amount: number;
-  currency?: string;
-  status: "pending" | "succeeded" | "failed" | "refunded";
-  checkoutSessionId?: string;
-  createdAt?: string;
-};
-
-export type Review = {
-  _id: string;
-  listingId: string;
-  listingTitle?: string;
-  authorId: string;
-  authorName?: string;
-  authorImage?: string | null;
-  rating: number;
-  comment: string;
-  status?: "visible" | "hidden";
-  createdAt?: string;
-};
-
-export type SellerApplication = {
-  _id: string;
-  userId: string;
-  userName?: string;
-  userEmail?: string;
-  shopName: string;
-  phone: string;
-  address: string;
-  description: string;
-  status: Exclude<SellerStatus, "not_applicable">;
-  createdAt?: string;
-  reviewedAt?: string;
 };
 
 export type ManagedUser = {
@@ -134,30 +32,199 @@ export type ManagedUser = {
   image?: string | null;
   role: UserRole;
   sellerStatus: SellerStatus;
+  accountStatus?: AccountStatus;
+  shopName?: string;
+  phone?: string;
+  address?: string;
   createdAt?: string;
 };
 
-/** Collection responses carry their total so the UI can paginate. */
-export type Paginated<T> = {
-  items: T[];
-  total: number;
+export type Category = {
+  _id: string;
+  name: string;
+  slug?: string;
+  description?: string;
+  /** A short icon name chosen by an administrator, not an image URL. */
+  icon?: string;
+  isActive?: boolean;
+  createdAt?: string;
+};
+
+/** Whether the seller is currently offering the item. */
+export type ListingStatus = "active" | "inactive" | "sold";
+
+/** Whether an administrator has cleared the listing for public display. */
+export type ModerationStatus = "pending" | "approved" | "rejected";
+
+export type ListingCondition = "new" | "like_new" | "used" | "refurbished";
+
+export type ListingSeller = {
+  _id: string;
+  name?: string;
+  image?: string | null;
+  shopName?: string;
+};
+
+export type Listing = {
+  _id: string;
+  title: string;
+  description: string;
+  price: number;
+  currency?: string;
+  quantity: number;
+  categoryId: string;
+  sellerId: string;
+  condition: ListingCondition;
+  location: string;
+  images: string[];
+  status: ListingStatus;
+  moderationStatus: ModerationStatus;
+  moderationNote?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  /** Attached by the backend when listings are read. */
+  category?: { _id: string; name: string; slug?: string } | null;
+  seller?: ListingSeller | null;
+};
+
+export type OrderStatus =
+  | "pending_payment"
+  | "paid"
+  | "processing"
+  | "shipped"
+  | "completed"
+  | "cancelled";
+
+export type ShippingAddress = {
+  fullName: string;
+  phone: string;
+  addressLine: string;
+  city: string;
+  postalCode?: string;
+  note?: string;
+};
+
+/** One listing per order, as the backend models it. */
+export type Order = {
+  _id: string;
+  listingId: string;
+  buyerId: string;
+  sellerId: string;
+  listingTitle: string;
+  listingImage?: string;
+  unitPrice: number;
+  quantity: number;
+  totalAmount: number;
+  currency?: string;
+  status: OrderStatus;
+  paymentStatus?: "unpaid" | "paid";
+  shippingAddress?: ShippingAddress;
+  buyer?: { _id: string; name?: string; email?: string } | null;
+  seller?: ListingSeller | null;
+  payment?: Payment | null;
+  createdAt?: string;
+  paidAt?: string;
+};
+
+export type PaymentStatus = "created" | "paid" | "failed";
+
+export type Payment = {
+  _id: string;
+  orderId: string;
+  buyerId: string;
+  sellerId?: string;
+  stripeSessionId?: string;
+  stripePaymentIntentId?: string | null;
+  amount: number;
+  currency?: string;
+  status: PaymentStatus;
+  createdAt?: string;
+  paidAt?: string;
+};
+
+export type ReviewStatus = "visible" | "hidden";
+
+export type Review = {
+  _id: string;
+  orderId: string;
+  listingId: string;
+  sellerId: string;
+  reviewerId: string;
+  rating: number;
+  comment: string;
+  status: ReviewStatus;
+  createdAt?: string;
+  /** Attached by the backend on some list endpoints. */
+  reviewer?: { _id: string; name?: string; image?: string | null } | null;
+  listing?: { _id: string; title?: string } | null;
+};
+
+export type RatingSummary = {
+  averageRating: number;
+  totalReviews: number;
+};
+
+export type ApplicationStatus = "pending" | "approved" | "rejected";
+
+export type SellerApplication = {
+  _id: string;
+  userId: string;
+  shopName: string;
+  description: string;
+  phone: string;
+  address: string;
+  website?: string;
+  status: ApplicationStatus;
+  adminNote?: string;
+  reviewedAt?: string | null;
+  createdAt?: string;
+  /** Attached for administrators. */
+  applicant?: {
+    _id: string;
+    name?: string;
+    email?: string;
+    image?: string | null;
+  } | null;
+};
+
+/** GET /api/seller-applications/me/status */
+export type SellerApplicationStatus = {
+  hasApplied: boolean;
+  applicationStatus: ApplicationStatus | null;
+  adminNote?: string;
+  role: UserRole;
+  sellerStatus: SellerStatus;
+  canSell: boolean;
+};
+
+export type Pagination = {
   page: number;
   limit: number;
+  total: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+};
+
+export type Paginated<T> = {
+  items: T[];
+  pagination: Pagination;
 };
 
 export type ListingQuery = {
   search?: string;
-  categoryId?: string;
+  /** Category id. The backend calls this `category`. */
+  category?: string;
   minPrice?: number;
   maxPrice?: number;
-  sort?: "newest" | "oldest" | "price_asc" | "price_desc";
+  condition?: ListingCondition;
+  location?: string;
+  sort?: "newest" | "oldest" | "price_asc" | "price_desc" | "title_asc";
   page?: number;
   limit?: number;
-  sellerId?: string;
-  status?: ListingStatus;
 };
 
 export type AssistantReply = {
   answer: string;
-  listings?: Listing[];
+  referencedListings?: Listing[];
 };

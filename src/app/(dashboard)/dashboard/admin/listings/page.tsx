@@ -32,25 +32,26 @@ import { TableSkeleton } from "@/components/shared/Skeletons";
 import { formatPrice } from "@/components/shared/Price";
 import {
   deleteListing,
-  fetchListings,
-  updateListing,
+  fetchAllListings,
+  moderateListing,
 } from "@/lib/api/listings";
 import { getErrorMessage } from "@/lib/api-client";
 import { requireClientToken } from "@/lib/auth-client";
 import { formatDate } from "@/lib/format";
 import { useAsyncData } from "@/lib/use-async-data";
-import type { Listing, ListingStatus } from "@/types";
+import type { Listing, ModerationStatus } from "@/types";
 
-const MODERATION_STATUSES: { value: ListingStatus; label: string }[] = [
-  { value: "available", label: "Available" },
-  { value: "sold", label: "Sold" },
-  { value: "removed", label: "Removed" },
+/** The moderation decisions the backend accepts. */
+const DECISIONS: { value: ModerationStatus; label: string }[] = [
+  { value: "pending", label: "Pending" },
+  { value: "approved", label: "Approved" },
+  { value: "rejected", label: "Rejected" },
 ];
 
 export default function AdminListingsPage() {
   const { data, error, loading, reload } = useAsyncData(
     "admin-listings",
-    async () => fetchListings({ limit: 100 }, await requireClientToken())
+    async () => fetchAllListings(await requireClientToken())
   );
 
   const [search, setSearch] = useState("");
@@ -65,19 +66,27 @@ export default function AdminListingsPage() {
 
     return (
       listing.title?.toLowerCase().includes(term) ||
-      listing.sellerName?.toLowerCase().includes(term)
+      listing.seller?.name?.toLowerCase().includes(term) ||
+      listing.seller?.shopName?.toLowerCase().includes(term)
     );
   });
 
-  async function handleStatus(listing: Listing, status: ListingStatus) {
+  const awaitingReview = (data?.items ?? []).filter(
+    (listing) => listing.moderationStatus === "pending"
+  ).length;
+
+  async function handleDecision(
+    listing: Listing,
+    moderationStatus: ModerationStatus
+  ) {
     setWorking(listing._id);
 
     try {
       const token = await requireClientToken();
 
-      await updateListing(listing._id, { status }, token);
+      await moderateListing(listing._id, moderationStatus, token);
 
-      toast.success(`"${listing.title}" marked as ${status}.`);
+      toast.success(`"${listing.title}" marked ${moderationStatus}.`);
       reload();
     } catch (cause) {
       toast.error(getErrorMessage(cause));
@@ -110,13 +119,20 @@ export default function AdminListingsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Listings"
-        description="Moderate everything listed on Bechedaw."
+        description="Approve new listings and remove anything that should not be here."
         action={
           <Button variant="outline" onClick={reload} disabled={loading}>
             Refresh
           </Button>
         }
       />
+
+      {!loading && !error && awaitingReview > 0 ? (
+        <p className="rounded-xl border border-border bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+          {awaitingReview} {awaitingReview === 1 ? "listing is" : "listings are"}{" "}
+          waiting for review. Buyers cannot see them until they are approved.
+        </p>
+      ) : null}
 
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
@@ -156,7 +172,8 @@ export default function AdminListingsPage() {
                 <TableHead>Seller</TableHead>
                 <TableHead>Price</TableHead>
                 <TableHead>Listed</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Availability</TableHead>
+                <TableHead>Review</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -188,7 +205,7 @@ export default function AdminListingsPage() {
                   </TableCell>
 
                   <TableCell className="text-sm text-muted-foreground">
-                    {listing.sellerName ?? "—"}
+                    {listing.seller?.shopName ?? listing.seller?.name ?? "—"}
                   </TableCell>
 
                   <TableCell className="font-semibold whitespace-nowrap text-foreground">
@@ -203,23 +220,27 @@ export default function AdminListingsPage() {
                     <StatusBadge status={listing.status} />
                   </TableCell>
 
+                  <TableCell>
+                    <StatusBadge status={listing.moderationStatus} />
+                  </TableCell>
+
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-2">
                       <Select
-                        value={listing.status}
+                        value={listing.moderationStatus}
                         onValueChange={(value) =>
-                          handleStatus(listing, value as ListingStatus)
+                          handleDecision(listing, value as ModerationStatus)
                         }
                       >
                         <SelectTrigger
                           className="h-8 w-32"
-                          aria-label={`Change status of ${listing.title}`}
+                          aria-label={`Change review decision for ${listing.title}`}
                           disabled={working === listing._id}
                         >
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {MODERATION_STATUSES.map((item) => (
+                          {DECISIONS.map((item) => (
                             <SelectItem key={item.value} value={item.value}>
                               {item.label}
                             </SelectItem>

@@ -23,10 +23,11 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TableSkeleton } from "@/components/shared/Skeletons";
 import {
-  decideApplication,
+  approveApplication,
   fetchAllApplications,
+  rejectApplication,
 } from "@/lib/api/seller-applications";
-import { fetchSellers } from "@/lib/api/users";
+import { fetchUsers } from "@/lib/api/users";
 import { getErrorMessage } from "@/lib/api-client";
 import { requireClientToken } from "@/lib/auth-client";
 import { formatDate } from "@/lib/format";
@@ -39,7 +40,10 @@ export default function AdminSellersPage() {
   );
 
   const sellers = useAsyncData("admin-sellers", async () =>
-    fetchSellers(await requireClientToken())
+    fetchUsers(await requireClientToken(), {
+      role: "seller",
+      sellerStatus: "approved",
+    })
   );
 
   const [decision, setDecision] = useState<{
@@ -60,11 +64,11 @@ export default function AdminSellersPage() {
     try {
       const token = await requireClientToken();
 
-      await decideApplication(
-        decision.application._id,
-        decision.status,
-        token
-      );
+      if (decision.status === "approved") {
+        await approveApplication(decision.application._id, token);
+      } else {
+        await rejectApplication(decision.application._id, token);
+      }
 
       toast.success(
         decision.status === "approved"

@@ -5,8 +5,9 @@ export type CartItem = {
   title: string;
   price: number;
   image?: string | null;
-  sellerId?: string;
   quantity: number;
+  /** How many the seller had in stock when the item was saved. */
+  available: number;
 };
 
 export type CartSnapshot = {
@@ -85,7 +86,10 @@ export function addToCart(listing: Listing, quantity = 1) {
     commit(
       snapshot.items.map((item) =>
         item.listingId === listing._id
-          ? { ...item, quantity: item.quantity + quantity }
+          ? {
+              ...item,
+              quantity: Math.min(item.quantity + quantity, listing.quantity),
+            }
           : item
       )
     );
@@ -100,8 +104,8 @@ export function addToCart(listing: Listing, quantity = 1) {
       title: listing.title,
       price: listing.price,
       image: listing.images?.[0] ?? null,
-      sellerId: listing.sellerId,
       quantity,
+      available: listing.quantity,
     },
   ]);
 }
@@ -128,10 +132,7 @@ export function countItems(items: CartItem[]) {
   return items.reduce((total, item) => total + item.quantity, 0);
 }
 
-/**
- * Display-only subtotal. The amount actually charged is calculated by the
- * backend when it creates the Stripe Checkout Session.
- */
+/** Display-only subtotal; the backend prices each order itself. */
 export function subtotalOf(items: CartItem[]) {
   return items.reduce((total, item) => total + item.price * item.quantity, 0);
 }

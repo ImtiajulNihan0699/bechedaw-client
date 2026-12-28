@@ -25,9 +25,11 @@ import { requireClientToken } from "@/lib/auth-client";
 import { useAsyncData } from "@/lib/use-async-data";
 import type { Order } from "@/types";
 
+/** The order statuses the backend recognises. */
 const STATUSES: { value: Order["status"]; label: string }[] = [
-  { value: "pending", label: "Pending" },
+  { value: "pending_payment", label: "Awaiting Payment" },
   { value: "paid", label: "Paid" },
+  { value: "processing", label: "Processing" },
   { value: "shipped", label: "Shipped" },
   { value: "completed", label: "Completed" },
   { value: "cancelled", label: "Cancelled" },
@@ -49,8 +51,9 @@ export default function AdminOrdersPage() {
       ? allOrders
       : allOrders.filter((order) => order.status === filter);
 
+  // Only orders the server has confirmed as paid count as revenue.
   const revenue = allOrders
-    .filter((order) => order.status !== "cancelled")
+    .filter((order) => order.paymentStatus === "paid")
     .reduce((total, order) => total + (order.totalAmount ?? 0), 0);
 
   async function handleStatus(order: Order, status: Order["status"]) {
@@ -91,7 +94,7 @@ export default function AdminOrdersPage() {
             value={allOrders.length}
             icon={ShoppingBag}
           />
-          <StatCard label="Gross value" value={formatPrice(revenue)} />
+          <StatCard label="Paid revenue" value={formatPrice(revenue)} />
           <StatCard
             label="Cancelled"
             value={

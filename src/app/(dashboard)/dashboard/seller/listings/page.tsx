@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Package, PlusCircle, Trash2 } from "lucide-react";
+import { Package, PlusCircle, Play, Pause, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
@@ -22,30 +22,53 @@ import {
 } from "@/components/ui/table";
 import { TableSkeleton } from "@/components/shared/Skeletons";
 import { formatPrice } from "@/components/shared/Price";
-import { deleteListing, fetchListings } from "@/lib/api/listings";
+import {
+  deleteListing,
+  fetchMyListings,
+  updateListingStatus,
+} from "@/lib/api/listings";
 import { getErrorMessage } from "@/lib/api-client";
-import { authClient, requireClientToken } from "@/lib/auth-client";
+import { requireClientToken } from "@/lib/auth-client";
 import { formatDate } from "@/lib/format";
 import { useAsyncData } from "@/lib/use-async-data";
 import type { Listing } from "@/types";
 
 export default function SellerListingsPage() {
-  const { data: session } = authClient.useSession();
-  const sellerId = session?.user?.id;
-
   const { data, error, loading, reload } = useAsyncData(
-    `seller-listings:${sellerId ?? ""}`,
-    async () => {
-      const token = await requireClientToken();
-
-      return fetchListings({ sellerId, limit: 100 }, token);
-    }
+    "seller-listings",
+    async () => fetchMyListings(await requireClientToken())
   );
 
   const [pendingDelete, setPendingDelete] = useState<Listing | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [working, setWorking] = useState<string | null>(null);
 
   const listings = data?.items ?? [];
+
+  /** Pauses or resumes a listing; moderation is the administrator's call. */
+  async function handleAvailability(listing: Listing) {
+    const next = listing.status === "active" ? "inactive" : "active";
+
+    setWorking(listing._id);
+
+    try {
+      const token = await requireClientToken();
+
+      await updateListingStatus(listing._id, next, token);
+
+      toast.success(
+        next === "active"
+          ? `"${listing.title}" is available again.`
+          : `"${listing.title}" is paused.`
+      );
+
+      reload();
+    } catch (cause) {
+      toast.error(getErrorMessage(cause));
+    } finally {
+      setWorking(null);
+    }
+  }
 
   async function handleDelete() {
     if (!pendingDelete) return;
@@ -81,7 +104,7 @@ export default function SellerListingsPage() {
       />
 
       {loading ? (
-        <TableSkeleton rows={5} columns={5} />
+        <TableSkeleton rows={5} columns={7} />
       ) : error ? (
         <ErrorState
           title="Your listings could not be loaded"
@@ -107,7 +130,9 @@ export default function SellerListingsPage() {
               <TableRow>
                 <TableHead>Item</TableHead>
                 <TableHead>Price</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Stock</TableHead>
+                <TableHead>Availability</TableHead>
+                <TableHead>Review</TableHead>
                 <TableHead>Listed</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -143,8 +168,16 @@ export default function SellerListingsPage() {
                     {formatPrice(listing.price)}
                   </TableCell>
 
+                  <TableCell className="text-muted-foreground">
+                    {listing.quantity}
+                  </TableCell>
+
                   <TableCell>
                     <StatusBadge status={listing.status} />
+                  </TableCell>
+
+                  <TableCell>
+                    <StatusBadge status={listing.moderationStatus} />
                   </TableCell>
 
                   <TableCell className="whitespace-nowrap text-muted-foreground">
@@ -160,6 +193,26 @@ export default function SellerListingsPage() {
                       >
                         Edit
                       </Link>
+
+                      <Button
+                        variant="outline"
+                        size="icon-sm"
+                        disabled={
+                          working === listing._id || listing.status === "sold"
+                        }
+                        aria-label={
+                          listing.status === "active"
+                            ? `Pause ${listing.title}`
+                            : `Make ${listing.title} available`
+                        }
+                        onClick={() => handleAvailability(listing)}
+                      >
+                        {listing.status === "active" ? (
+                          <Pause className="size-3.5" />
+                        ) : (
+                          <Play className="size-3.5" />
+                        )}
+                      </Button>
 
                       <Button
                         variant="destructive"

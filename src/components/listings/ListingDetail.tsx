@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, MapPin, Tag, User } from "lucide-react";
 
-import AddToCartButton from "@/components/shared/AddToCartButton";
+import ListingActions from "@/components/listings/ListingActions";
 import ErrorState from "@/components/shared/ErrorState";
 import ListingGallery from "@/components/listings/ListingGallery";
 import ListingReviews from "@/components/reviews/ListingReviews";
@@ -68,13 +68,13 @@ export default function ListingDetail({ id }: { id: string }) {
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={listing.status} />
 
-              {listing.categoryName ? (
+              {listing.category ? (
                 <Link
-                  href={`/listings?categoryId=${listing.categoryId}`}
+                  href={`/listings?category=${listing.category._id}`}
                   className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                 >
                   <Tag className="size-3" />
-                  {listing.categoryName}
+                  {listing.category.name}
                 </Link>
               ) : null}
             </div>
@@ -104,6 +104,15 @@ export default function ListingDetail({ id }: { id: string }) {
               </dd>
             </div>
 
+            <div>
+              <dt className="text-xs text-muted-foreground">Available</dt>
+              <dd className="font-medium text-foreground">
+                {listing.quantity > 0
+                  ? `${listing.quantity} in stock`
+                  : "Out of stock"}
+              </dd>
+            </div>
+
             {listing.location ? (
               <div className="col-span-2">
                 <dt className="text-xs text-muted-foreground">Location</dt>
@@ -127,10 +136,10 @@ export default function ListingDetail({ id }: { id: string }) {
 
           <Card>
             <CardContent className="flex items-center gap-3">
-              {listing.sellerImage ? (
+              {listing.seller?.image ? (
                 <Image
-                  src={listing.sellerImage}
-                  alt={listing.sellerName ?? "Seller"}
+                  src={listing.seller.image}
+                  alt={listing.seller.name ?? "Seller"}
                   width={44}
                   height={44}
                   className="size-11 rounded-full object-cover"
@@ -144,19 +153,23 @@ export default function ListingDetail({ id }: { id: string }) {
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">Sold by</p>
                 <p className="truncate text-sm font-semibold text-foreground">
-                  {listing.sellerName ?? "A Bechedaw seller"}
+                  {listing.seller?.shopName ??
+                    listing.seller?.name ??
+                    "A Bechedaw seller"}
                 </p>
               </div>
             </CardContent>
           </Card>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <AddToCartButton listing={listing} className="flex-1" />
+          <ListingActions listing={listing} />
 
-            <Button variant="outline" className="flex-1" render={<Link href="/contact" />}>
-              Contact Support
-            </Button>
-          </div>
+          <Button
+            variant="ghost"
+            className="w-full"
+            render={<Link href="/contact" />}
+          >
+            Contact Support
+          </Button>
         </div>
       </div>
 

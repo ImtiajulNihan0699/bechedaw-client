@@ -1,63 +1,82 @@
-import { apiRequest, toList, toPaginated } from "@/lib/api-client";
-import type { Listing, ListingQuery, Paginated } from "@/types";
+import { apiItems, apiList, apiRequest } from "@/lib/api-client";
+import type {
+  Listing,
+  ListingCondition,
+  ListingQuery,
+  ListingStatus,
+  ModerationStatus,
+  Paginated,
+} from "@/types";
 
 const BASE = "/api/listings";
 
-export async function fetchListings(
-  query: ListingQuery = {},
-  token?: string | null
+/** Public browsing: only active, admin-approved listings come back. */
+export function fetchListings(
+  query: ListingQuery = {}
 ): Promise<Paginated<Listing>> {
-  const page = query.page ?? 1;
-  const limit = query.limit ?? 12;
-
-  const payload = await apiRequest<unknown>(BASE, {
-    token,
+  return apiList<Listing>(BASE, {
     query: {
       search: query.search,
-      categoryId: query.categoryId,
+      category: query.category,
       minPrice: query.minPrice,
       maxPrice: query.maxPrice,
+      condition: query.condition,
+      location: query.location,
       sort: query.sort,
-      status: query.status,
-      sellerId: query.sellerId,
-      page,
-      limit,
+      page: query.page ?? 1,
+      limit: query.limit ?? 12,
     },
   });
-
-  return toPaginated<Listing>(payload, page, limit);
 }
 
-export async function fetchListing(
+export function fetchFeaturedListings(limit = 4): Promise<Listing[]> {
+  return apiItems<Listing>(BASE, {
+    query: { sort: "newest", page: 1, limit },
+  });
+}
+
+export function fetchListing(
   id: string,
   token?: string | null
 ): Promise<Listing> {
-  const payload = await apiRequest<unknown>(`${BASE}/${id}`, { token });
-
-  const record = payload as { data?: Listing } | Listing;
-
-  return ((record as { data?: Listing }).data ?? record) as Listing;
+  return apiRequest<Listing>(`${BASE}/${id}`, { token });
 }
 
-export async function fetchFeaturedListings(
-  limit = 8
-): Promise<Listing[]> {
-  const payload = await apiRequest<unknown>(BASE, {
-    query: { limit, sort: "newest", status: "available" },
+/** The signed-in seller's own listings, whatever their moderation state. */
+export function fetchMyListings(
+  token: string,
+  query: { status?: ListingStatus; moderationStatus?: ModerationStatus } = {}
+): Promise<Paginated<Listing>> {
+  return apiList<Listing>(`${BASE}/my/listings`, {
+    token,
+    query: { ...query, limit: 100 },
   });
+}
 
-  return toList<Listing>(payload);
+/** Every listing, for administrators. */
+export function fetchAllListings(
+  token: string,
+  query: {
+    status?: ListingStatus;
+    moderationStatus?: ModerationStatus;
+    seller?: string;
+  } = {}
+): Promise<Paginated<Listing>> {
+  return apiList<Listing>(`${BASE}/admin/all`, {
+    token,
+    query: { ...query, limit: 100 },
+  });
 }
 
 export type ListingInput = {
   title: string;
   description: string;
   price: number;
-  images: string[];
+  quantity: number;
   categoryId: string;
-  condition?: string;
-  location?: string;
-  status?: string;
+  condition: ListingCondition;
+  location: string;
+  images: string[];
 };
 
 export function createListing(input: ListingInput, token: string) {
@@ -76,6 +95,33 @@ export function updateListing(
   });
 }
 
+/** Seller-controlled availability. */
+export function updateListingStatus(
+  id: string,
+  status: ListingStatus,
+  token: string
+) {
+  return apiRequest<Listing>(`${BASE}/${id}/status`, {
+    method: "PATCH",
+    body: { status },
+    token,
+  });
+}
+
+/** Admin moderation decision. */
+export function moderateListing(
+  id: string,
+  moderationStatus: ModerationStatus,
+  token: string,
+  moderationNote?: string
+) {
+  return apiRequest<Listing>(`${BASE}/${id}/moderate`, {
+    method: "PATCH",
+    body: { moderationStatus, moderationNote },
+    token,
+  });
+}
+
 export function deleteListing(id: string, token: string) {
-  return apiRequest<void>(`${BASE}/${id}`, { method: "DELETE", token });
+  return apiRequest<null>(`${BASE}/${id}`, { method: "DELETE", token });
 }

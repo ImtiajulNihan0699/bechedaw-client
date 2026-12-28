@@ -1,15 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { Pencil, PlusCircle, Tag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import CategoryDialog from "@/components/admin/CategoryDialog";
+import CategoryIcon from "@/components/shared/CategoryIcon";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import EmptyState from "@/components/shared/EmptyState";
 import ErrorState from "@/components/shared/ErrorState";
 import PageHeader from "@/components/shared/PageHeader";
+import StatusBadge from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -29,7 +30,12 @@ import type { Category } from "@/types";
 export default function AdminCategoriesPage() {
   const { data, error, loading, reload } = useAsyncData(
     "admin-categories",
-    fetchCategories
+    async () =>
+      // Administrators also see the categories that buyers cannot.
+      fetchCategories({
+        includeInactive: true,
+        token: await requireClientToken(),
+      })
   );
 
   const [editing, setEditing] = useState<Category | null>(null);
@@ -99,7 +105,7 @@ export default function AdminCategoriesPage() {
               <TableRow>
                 <TableHead>Category</TableHead>
                 <TableHead>Description</TableHead>
-                <TableHead>Listings</TableHead>
+                <TableHead>Visibility</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -109,20 +115,8 @@ export default function AdminCategoriesPage() {
                 <TableRow key={category._id}>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <div className="relative size-10 shrink-0 overflow-hidden rounded-md bg-muted">
-                        {category.image ? (
-                          <Image
-                            src={category.image}
-                            alt=""
-                            fill
-                            sizes="40px"
-                            className="object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center text-primary">
-                            <Tag className="size-4" />
-                          </div>
-                        )}
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary dark:bg-primary/20">
+                        <CategoryIcon icon={category.icon} className="size-4" />
                       </div>
 
                       <span className="text-sm font-medium text-foreground">
@@ -137,8 +131,10 @@ export default function AdminCategoriesPage() {
                     </span>
                   </TableCell>
 
-                  <TableCell className="text-muted-foreground">
-                    {category.listingCount ?? "—"}
+                  <TableCell>
+                    <StatusBadge
+                      status={category.isActive === false ? "hidden" : "visible"}
+                    />
                   </TableCell>
 
                   <TableCell className="text-right">
@@ -189,7 +185,7 @@ export default function AdminCategoriesPage() {
         title="Delete this category?"
         description={
           pendingDelete
-            ? `"${pendingDelete.name}" will be removed. Listings filed under it may need a new category.`
+            ? `"${pendingDelete.name}" will be removed. The server refuses to delete a category while listings still use it.`
             : undefined
         }
         confirmLabel="Delete Category"

@@ -62,11 +62,11 @@ export default function UserReviewsPage() {
                         href={`/listings/${review.listingId}`}
                         className="text-sm font-semibold text-foreground hover:text-primary hover:underline"
                       >
-                        {review.listingTitle ?? "View listing"}
+                        {review.listing?.title ?? "View listing"}
                       </Link>
                     ) : (
                       <span className="text-sm font-semibold text-foreground">
-                        {review.listingTitle ?? "Listing"}
+                        {review.listing?.title ?? "Listing"}
                       </span>
                     )}
 

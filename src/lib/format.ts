@@ -33,9 +33,8 @@ export function formatDateTime(value?: string | null) {
 const CONDITION_LABELS: Record<string, string> = {
   new: "New",
   like_new: "Like new",
-  good: "Good",
-  fair: "Fair",
   used: "Used",
+  refurbished: "Refurbished",
 };
 
 export function formatCondition(value?: string | null) {

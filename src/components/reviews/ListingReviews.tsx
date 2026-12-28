@@ -43,7 +43,8 @@ export default function ListingReviews({ listingId }: { listingId: string }) {
     );
   }
 
-  const reviews = data ?? [];
+  const reviews = data?.reviews ?? [];
+  const summary = data?.summary ?? null;
 
   if (reviews.length === 0) {
     return (
@@ -56,7 +57,24 @@ export default function ListingReviews({ listingId }: { listingId: string }) {
   }
 
   return (
-    <ul className="space-y-4">
+    <div className="space-y-4">
+      {summary && summary.totalReviews > 0 ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
+          <p className="text-2xl font-bold text-foreground">
+            {summary.averageRating.toFixed(1)}
+          </p>
+
+          <div>
+            <StarRating rating={Math.round(summary.averageRating)} />
+            <p className="mt-1 text-xs text-muted-foreground">
+              {summary.totalReviews}{" "}
+              {summary.totalReviews === 1 ? "review" : "reviews"}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
+      <ul className="space-y-4">
       {reviews.map((review) => (
         <li
           key={review._id}
@@ -64,7 +82,7 @@ export default function ListingReviews({ listingId }: { listingId: string }) {
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-semibold text-foreground">
-              {review.authorName ?? "Bechedaw buyer"}
+              {review.reviewer?.name ?? "Bechedaw buyer"}
             </p>
 
             <span className="text-xs text-muted-foreground">
@@ -79,6 +97,7 @@ export default function ListingReviews({ listingId }: { listingId: string }) {
           </p>
         </li>
       ))}
-    </ul>
+      </ul>
+    </div>
   );
 }

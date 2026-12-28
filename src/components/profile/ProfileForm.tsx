@@ -20,8 +20,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient, requireClientToken } from "@/lib/auth-client";
-import { updateProfile } from "@/lib/api/users";
+import { fetchMyProfile, updateMyProfile } from "@/lib/api/users";
 import { getErrorMessage } from "@/lib/api-client";
+import { useAsyncData } from "@/lib/use-async-data";
 
 type ProfileUser = {
   name?: string | null;
@@ -29,6 +30,8 @@ type ProfileUser = {
   image?: string | null;
   role?: string;
   sellerStatus?: string;
+  phone?: string;
+  address?: string;
 };
 
 /**
@@ -45,6 +48,8 @@ function ProfileFields({
   const router = useRouter();
 
   const [name, setName] = useState(user.name ?? "");
+  const [phone, setPhone] = useState(user.phone ?? "");
+  const [address, setAddress] = useState(user.address ?? "");
   const [images, setImages] = useState<string[]>(
     user.image ? [user.image] : []
   );
@@ -80,7 +85,15 @@ function ProfileFields({
       try {
         const token = await requireClientToken();
 
-        await updateProfile({ name: name.trim(), image: images[0] }, token);
+        await updateMyProfile(
+          {
+            name: name.trim(),
+            image: images[0],
+            phone: phone.trim(),
+            address: address.trim(),
+          },
+          token
+        );
       } catch (backendError) {
         toast.warning(
           `Saved to your account, but the marketplace copy did not update: ${getErrorMessage(
@@ -148,6 +161,31 @@ function ProfileFields({
         />
       </div>
 
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="profile-phone">Phone</Label>
+          <Input
+            id="profile-phone"
+            type="tel"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            placeholder="01XXXXXXXXX"
+            className="text-foreground"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="profile-address">Address</Label>
+          <Input
+            id="profile-address"
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+            placeholder="House, road, area, city"
+            className="text-foreground"
+          />
+        </div>
+      </div>
+
       <ImageUploadField
         value={images}
         onChange={setImages}
@@ -170,7 +208,25 @@ function ProfileFields({
 export default function ProfileForm() {
   const { data: session, isPending, refetch } = authClient.useSession();
 
-  const user = session?.user as ProfileUser | undefined;
+  const sessionUser = session?.user as ProfileUser | undefined;
+
+  // Phone and address live on the marketplace record, not the session.
+  const profile = useAsyncData(
+    sessionUser ? `profile:${sessionUser.email ?? "me"}` : "profile:none",
+    async () => {
+      if (!sessionUser) return null;
+
+      return fetchMyProfile(await requireClientToken());
+    }
+  );
+
+  const user: ProfileUser | undefined = sessionUser
+    ? {
+        ...sessionUser,
+        phone: profile.data?.phone,
+        address: profile.data?.address,
+      }
+    : undefined;
 
   return (
     <Card>
@@ -182,7 +238,7 @@ export default function ProfileForm() {
       </CardHeader>
 
       <CardContent>
-        {isPending ? (
+        {isPending || (sessionUser && profile.loading) ? (
           <div className="space-y-4">
             <Skeleton className="h-16 w-full" />
             <Skeleton className="h-10 w-full" />
@@ -193,14 +249,24 @@ export default function ProfileForm() {
             Sign in to manage your profile.
           </p>
         ) : (
-          <ProfileFields
-            // A new key remounts the fields if the signed-in person changes.
-            key={user.email ?? "profile"}
-            user={user}
-            onSaved={async () => {
-              await refetch();
-            }}
-          />
+          <>
+            {profile.error ? (
+              <p className="mb-4 rounded-lg bg-muted p-3 text-xs text-muted-foreground">
+                Your phone number and address could not be loaded from the
+                marketplace: {profile.error}
+              </p>
+            ) : null}
+
+            <ProfileFields
+              // A new key remounts the fields if the signed-in person changes.
+              key={user.email ?? "profile"}
+              user={user}
+              onSaved={async () => {
+                await refetch();
+                profile.reload();
+              }}
+            />
+          </>
         )}
       </CardContent>
     </Card>
