@@ -7,10 +7,25 @@
  *   error    { "success": false, "message": "..." }
  *
  * This module unwraps that envelope so nothing else has to know about it.
+ *
+ * It is also the only place that knows where the backend lives: every API
+ * module calls through apiEnvelope/apiRequest/apiList/apiItems, so the base
+ * URL is read from the environment exactly once.
  */
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+/** Used only when NEXT_PUBLIC_API_URL is not set, i.e. local development. */
+export const DEV_API_BASE_URL = "http://localhost:5000";
+
+/**
+ * The backend's origin, from NEXT_PUBLIC_API_URL.
+ *
+ * NEXT_PUBLIC_ variables are inlined at build time, so a change to this value
+ * needs the dev server restarted (or a fresh build) before it takes effect.
+ * Any trailing slash is removed so joining a path can never produce "//".
+ */
+export const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL?.trim() || DEV_API_BASE_URL
+).replace(/\/+$/, "");
 
 /** Thrown for any non-2xx response, carrying the backend's own message. */
 export class ApiError extends Error {
@@ -43,7 +58,8 @@ type Envelope<T> = {
 };
 
 function buildUrl(path: string, query?: Record<string, QueryValue>) {
-  const url = new URL(path.startsWith("/") ? path : `/${path}`, API_BASE_URL);
+  // Paths are given relative ("/api/listings"), so the base is never doubled.
+  const url = new URL(`${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`);
 
   if (query) {
     for (const [key, value] of Object.entries(query)) {
