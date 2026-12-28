@@ -7,18 +7,14 @@ import StarRating from "@/components/shared/StarRating";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { formatPrice } from "@/components/shared/Price";
 import { listingAvailability } from "@/lib/listing-availability";
-import type { Listing, RatingSummary } from "@/types";
+import type { Listing } from "@/types";
 
-export default function ListingCard({
-  listing,
-  summary,
-}: {
-  listing: Listing;
-  /** Undefined while ratings are still loading, so nothing is claimed early. */
-  summary?: RatingSummary | null;
-}) {
+export default function ListingCard({ listing }: { listing: Listing }) {
   const image = listing.images?.[0];
   const availability = listingAvailability(listing);
+
+  // Embedded by the backend with every listing, so no request per card.
+  const summary = listing.reviewSummary;
 
   return (
     <Card className="group overflow-hidden p-0 transition-shadow hover:shadow-md">

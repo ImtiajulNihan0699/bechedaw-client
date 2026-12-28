@@ -82,14 +82,16 @@ export type Listing = {
   moderationNote?: string;
   createdAt?: string;
   updatedAt?: string;
+  /**
+   * Derived by the backend from quantity alone, so stock is never confused
+   * with moderation: "in_stock" when quantity > 0, otherwise "sold_out".
+   */
+  inStock?: boolean;
+  availability?: "in_stock" | "sold_out";
   /** Attached by the backend when listings are read. */
   category?: { _id: string; name: string; slug?: string } | null;
   seller?: ListingSeller | null;
-  /**
-   * Attached only if the backend starts returning a rating with the listing.
-   * Until then the frontend reads the summary endpoint instead; see
-   * src/lib/use-rating-summaries.ts.
-   */
+  /** Embedded by the backend so a page of cards needs no extra requests. */
   reviewSummary?: RatingSummary | null;
 };
 
@@ -160,9 +162,13 @@ export type Review = {
   comment: string;
   status: ReviewStatus;
   createdAt?: string;
-  /** Attached by the backend on some list endpoints. */
+  /**
+   * Attached by the backend on every review it lists: the product reviewed,
+   * who sold it and who wrote it. Any of them is null if that record is gone.
+   */
   reviewer?: { _id: string; name?: string; image?: string | null } | null;
   listing?: { _id: string; title?: string } | null;
+  seller?: ListingSeller | null;
 };
 
 export type RatingSummary = {

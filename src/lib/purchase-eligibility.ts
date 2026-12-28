@@ -9,19 +9,20 @@ import type { UserRole } from "@/types";
  * Only buyer accounts (role "user") place orders. Administrators run the
  * marketplace and sellers run shops on it, so neither checks out here.
  *
- * This is a usability guard, not a security control: the backend decides what
- * an account may actually do. Every call site still reports whatever the
- * server says if a request gets through.
+ * This is a usability guard, not a security control. The backend is the
+ * authority: it rejects order creation and checkout from anything but a buyer
+ * account (requireBuyer) with a 403 and its own message, which every call site
+ * still reports if a request gets through.
  */
 export function purchaseBlockReason(
   role: UserRole | string | null | undefined
 ): string | null {
   if (role === "admin") {
-    return "Administrator accounts cannot buy on Bechedaw. Sign in with a buyer account to make a purchase.";
+    return "Admin accounts cannot purchase products. Please use a buyer account to make a purchase.";
   }
 
   if (role === "seller") {
-    return "Seller accounts cannot buy on Bechedaw. Only buyer accounts can purchase products.";
+    return "Seller accounts cannot purchase products. Please use a buyer account to make a purchase.";
   }
 
   return null;

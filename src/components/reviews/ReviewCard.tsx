@@ -4,31 +4,28 @@ import StarRating from "@/components/shared/StarRating";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDate } from "@/lib/format";
-import type { ReviewContext } from "@/lib/review-context";
 import type { Review } from "@/types";
 
 /**
  * One review, shown the same way everywhere.
  *
- * The product name and the seller's name are not part of a review document, so
- * they arrive separately in `context`. Either may be missing -- a withdrawn or
- * deleted listing cannot be read back -- and that is said plainly rather than
- * left blank or guessed at.
+ * The backend attaches the product reviewed, who sold it and who wrote it to
+ * every review it lists. Any of the three is null when that record has been
+ * deleted, and that is said plainly rather than left blank or guessed at.
  */
 export default function ReviewCard({
   review,
-  context,
-  reviewerName,
+  showReviewer = false,
   actions,
 }: {
   review: Review;
-  context: ReviewContext;
-  /** Shown on the admin and seller views; omitted on a buyer's own reviews. */
-  reviewerName?: string | null;
+  /** On the admin and seller views; a buyer already knows who wrote it. */
+  showReviewer?: boolean;
   /** Moderation controls, rendered under a divider. */
   actions?: React.ReactNode;
 }) {
-  const title = context.listingTitle;
+  const title = review.listing?.title ?? null;
+  const sellerName = review.seller?.shopName || review.seller?.name || null;
 
   return (
     <Card>
@@ -49,14 +46,14 @@ export default function ReviewCard({
             )}
 
             <p className="text-xs text-muted-foreground">
-              {context.sellerName
-                ? `Sold by ${context.sellerName}`
+              {sellerName
+                ? `Sold by ${sellerName}`
                 : "Seller information unavailable"}
             </p>
 
-            {reviewerName ? (
+            {showReviewer ? (
               <p className="text-xs text-muted-foreground">
-                Reviewed by {reviewerName}
+                Reviewed by {review.reviewer?.name ?? "a Bechedaw buyer"}
               </p>
             ) : null}
           </div>

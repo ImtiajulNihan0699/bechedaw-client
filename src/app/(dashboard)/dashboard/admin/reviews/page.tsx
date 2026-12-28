@@ -18,31 +18,20 @@ import {
 } from "@/lib/api/reviews";
 import { getErrorMessage } from "@/lib/api-client";
 import { requireClientToken } from "@/lib/auth-client";
-import { contextForReview, loadReviewContexts } from "@/lib/review-context";
 import { useAsyncData } from "@/lib/use-async-data";
 import type { Review } from "@/types";
 
 export default function AdminReviewsPage() {
   const { data, error, loading, reload } = useAsyncData(
     "admin-reviews",
-    async () => {
-      const token = await requireClientToken();
-      const reviews = await fetchAllReviews(token);
-
-      // An admin may read any listing, so product and seller names resolve
-      // even for listings that are hidden from the public feed.
-      const contexts = await loadReviewContexts(reviews, { token });
-
-      return { reviews, contexts };
-    }
+    async () => fetchAllReviews(await requireClientToken())
   );
 
   const [pendingDelete, setPendingDelete] = useState<Review | null>(null);
   const [working, setWorking] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const reviews = data?.reviews ?? [];
-  const contexts = data?.contexts ?? {};
+  const reviews = data ?? [];
 
   async function handleVisibility(review: Review) {
     const next = review.status === "hidden" ? "visible" : "hidden";
@@ -118,8 +107,7 @@ export default function AdminReviewsPage() {
             <li key={review._id}>
               <ReviewCard
                 review={review}
-                context={contextForReview(review, contexts)}
-                reviewerName={review.reviewer?.name ?? "Bechedaw buyer"}
+                showReviewer
                 actions={
                   <>
                     <Button

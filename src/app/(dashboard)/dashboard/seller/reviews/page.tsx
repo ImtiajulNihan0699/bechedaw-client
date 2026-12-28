@@ -13,7 +13,6 @@ import { TableSkeleton } from "@/components/shared/Skeletons";
 import { fetchSellerRatingSummary, fetchSellerReviews } from "@/lib/api/reviews";
 import { fetchMyProfile } from "@/lib/api/users";
 import { requireClientToken } from "@/lib/auth-client";
-import { contextForReview, loadReviewContexts } from "@/lib/review-context";
 import { useAsyncData } from "@/lib/use-async-data";
 
 export default function SellerReviewsPage() {
@@ -30,15 +29,11 @@ export default function SellerReviewsPage() {
         fetchSellerRatingSummary(profile._id),
       ]);
 
-      // The seller owns these listings, so they resolve even when sold out.
-      const contexts = await loadReviewContexts(reviews, { token });
-
-      return { reviews, summary, contexts };
+      return { reviews, summary };
     }
   );
 
   const reviews = data?.reviews ?? [];
-  const contexts = data?.contexts ?? {};
   const summary = data?.summary ?? null;
 
   return (
@@ -93,8 +88,7 @@ export default function SellerReviewsPage() {
               <li key={review._id}>
                 <ReviewCard
                   review={review}
-                  context={contextForReview(review, contexts)}
-                  reviewerName={review.reviewer?.name ?? "Bechedaw buyer"}
+                  showReviewer
                 />
               </li>
             ))}

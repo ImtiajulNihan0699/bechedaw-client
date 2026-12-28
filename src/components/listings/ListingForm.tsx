@@ -141,7 +141,9 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
 
         await updateListing(listing._id, update, token);
 
-        if (update.status === "active") {
+        const restocked = listing.status === "sold" && quantityValue > 0;
+
+        if (restocked) {
           toast.success(
             "Listing updated and back on sale. Buyers can see it again straight away."
           );

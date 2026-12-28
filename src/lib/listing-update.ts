@@ -1,4 +1,4 @@
-import type { ListingInput, ListingUpdateInput } from "@/lib/api/listings";
+import type { ListingInput } from "@/lib/api/listings";
 import type { Listing } from "@/types";
 
 /**
@@ -10,17 +10,15 @@ import type { Listing } from "@/types";
  * un-approve an approved listing just because its quantity changed, and the
  * seller would be waiting on an admin again.
  *
- * Raising the quantity of a sold-out listing also sets the status back to
- * "active": the backend marks a listing "sold" when the last one is paid for
- * and never clears that by itself, so a restocked listing would stay out of
- * the public feed. moderationStatus is never sent, so an approved listing
- * stays approved and no re-approval is needed.
+ * Restocking needs no special handling here: raising the quantity above zero
+ * is enough, because the backend puts a sold-out listing back on sale itself
+ * and leaves moderationStatus alone, so an approved listing stays approved.
  */
 export function buildListingUpdate(
   payload: ListingInput,
   listing: Listing
-): ListingUpdateInput {
-  const update: ListingUpdateInput = {};
+): Partial<ListingInput> {
+  const update: Partial<ListingInput> = {};
 
   if (payload.title !== listing.title) update.title = payload.title;
 
@@ -53,11 +51,6 @@ export function buildListingUpdate(
     payload.images.some((image, index) => image !== currentImages[index]);
 
   if (imagesChanged) update.images = payload.images;
-
-  // Back on the shelf once there is stock again.
-  if (listing.status === "sold" && payload.quantity > 0) {
-    update.status = "active";
-  }
 
   return update;
 }

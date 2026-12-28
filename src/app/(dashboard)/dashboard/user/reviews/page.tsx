@@ -8,47 +8,17 @@ import EmptyState from "@/components/shared/EmptyState";
 import ErrorState from "@/components/shared/ErrorState";
 import PageHeader from "@/components/shared/PageHeader";
 import { TableSkeleton } from "@/components/shared/Skeletons";
-import { fetchMyOrders } from "@/lib/api/orders";
 import { fetchMyReviews } from "@/lib/api/reviews";
 import { requireClientToken } from "@/lib/auth-client";
-import { contextForReview, loadReviewContexts } from "@/lib/review-context";
 import { useAsyncData } from "@/lib/use-async-data";
 
 export default function UserReviewsPage() {
   const { data, error, loading, reload } = useAsyncData(
     "my-reviews",
-    async () => {
-      const token = await requireClientToken();
-
-      const [reviews, orders] = await Promise.all([
-        fetchMyReviews(token),
-        fetchMyOrders(token),
-      ]);
-
-      /**
-       * An order keeps a snapshot of what was bought, so it still has the
-       * product name after the listing has sold out or been withdrawn. That is
-       * the common case here: a review only exists once an order completed.
-       */
-      const fallbackTitles: Record<string, string> = {};
-
-      for (const order of orders) {
-        if (order.listingId && order.listingTitle) {
-          fallbackTitles[order.listingId] = order.listingTitle;
-        }
-      }
-
-      const contexts = await loadReviewContexts(reviews, {
-        token,
-        fallbackTitles,
-      });
-
-      return { reviews, contexts };
-    }
+    async () => fetchMyReviews(await requireClientToken())
   );
 
-  const reviews = data?.reviews ?? [];
-  const contexts = data?.contexts ?? {};
+  const reviews = data ?? [];
 
   return (
     <div className="space-y-6">
@@ -80,10 +50,7 @@ export default function UserReviewsPage() {
         <ul className="space-y-4">
           {reviews.map((review) => (
             <li key={review._id}>
-              <ReviewCard
-                review={review}
-                context={contextForReview(review, contexts)}
-              />
+              <ReviewCard review={review} />
             </li>
           ))}
         </ul>

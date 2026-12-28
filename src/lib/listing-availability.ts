@@ -16,7 +16,7 @@ import type { Listing } from "@/types";
 export type Availability = "available" | "sold_out" | "unavailable";
 
 export type AvailabilityInput = Pick<Listing, "quantity"> &
-  Partial<Pick<Listing, "status" | "moderationStatus">>;
+  Partial<Pick<Listing, "status" | "moderationStatus" | "availability">>;
 
 export function listingAvailability(listing: AvailabilityInput): Availability {
   // Never public, so there is nothing to buy and nothing to restock.
@@ -27,8 +27,14 @@ export function listingAvailability(listing: AvailabilityInput): Availability {
   // The seller has paused it.
   if (listing.status === "inactive") return "unavailable";
 
-  // Out of stock, either because it sold or because the seller set it to zero.
-  if (listing.status === "sold" || (listing.quantity ?? 0) <= 0) {
+  /**
+   * Out of stock, which is a question of quantity alone. The backend derives
+   * `availability` the same way and gates a purchase on quantity, not on the
+   * "sold" status, so reading the status here would disable a Buy button the
+   * server would have accepted. The quantity check is the fallback for a
+   * listing that arrives without the derived field.
+   */
+  if (listing.availability === "sold_out" || (listing.quantity ?? 0) <= 0) {
     return "sold_out";
   }
 

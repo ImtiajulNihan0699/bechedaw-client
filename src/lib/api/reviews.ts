@@ -80,31 +80,3 @@ export function deleteReview(id: string, token: string) {
   return apiRequest<null>(`${BASE}/${id}`, { method: "DELETE", token });
 }
 
-/**
- * Rating summaries for several listings at once, keyed by listing id.
- *
- * The backend attaches category and seller details to a listing but not a
- * review summary, so each listing on screen needs its own small summary
- * request. They are sent in parallel and a failure for one listing is recorded
- * as "no reviews" rather than failing the whole grid.
- *
- * If a future backend version returns `reviewSummary` on the listing itself,
- * callers use that and never reach this function.
- */
-export async function fetchRatingSummaries(
-  listingIds: string[]
-): Promise<Record<string, RatingSummary>> {
-  if (listingIds.length === 0) return {};
-
-  const entries = await Promise.all(
-    listingIds.map(async (listingId): Promise<[string, RatingSummary]> => {
-      try {
-        return [listingId, await fetchListingRatingSummary(listingId)];
-      } catch {
-        return [listingId, { averageRating: 0, totalReviews: 0 }];
-      }
-    })
-  );
-
-  return Object.fromEntries(entries);
-}
