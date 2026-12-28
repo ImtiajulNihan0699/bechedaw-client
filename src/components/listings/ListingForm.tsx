@@ -31,6 +31,7 @@ import {
 } from "@/lib/api/listings";
 import { getErrorMessage } from "@/lib/api-client";
 import { requireClientToken } from "@/lib/auth-client";
+import { buildListingUpdate } from "@/lib/listing-update";
 import { useAsyncData } from "@/lib/use-async-data";
 import type { Listing, ListingCondition } from "@/types";
 
@@ -87,8 +88,14 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
       return;
     }
 
-    if (!Number.isInteger(quantityValue) || quantityValue < 1) {
-      toast.error("Enter how many you have -- at least one.");
+    const minimumQuantity = isEdit ? 0 : 1;
+
+    if (!Number.isInteger(quantityValue) || quantityValue < minimumQuantity) {
+      toast.error(
+        isEdit
+          ? "Enter how many you have -- zero or more."
+          : "Enter how many you have -- at least one."
+      );
       return;
     }
 
@@ -124,10 +131,31 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
       };
 
       if (isEdit && listing) {
-        await updateListing(listing._id, payload, token);
-        toast.success(
-          "Listing updated. Changes to the title, description or photos go back to an administrator for review."
-        );
+        const update = buildListingUpdate(payload, listing);
+
+        if (Object.keys(update).length === 0) {
+          toast.error("Nothing has changed yet.");
+          setSaving(false);
+          return;
+        }
+
+        await updateListing(listing._id, update, token);
+
+        if (update.status === "active") {
+          toast.success(
+            "Listing updated and back on sale. Buyers can see it again straight away."
+          );
+        } else if (
+          update.title !== undefined ||
+          update.description !== undefined ||
+          update.images !== undefined
+        ) {
+          toast.success(
+            "Listing updated. Changes to the title, description or photos go back to an administrator for review."
+          );
+        } else {
+          toast.success("Listing updated.");
+        }
       } else {
         await createListing(payload, token);
         toast.success(
@@ -236,7 +264,7 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
               <Input
                 id="listing-quantity"
                 type="number"
-                min={1}
+                min={isEdit ? 0 : 1}
                 step={1}
                 inputMode="numeric"
                 value={quantity}
@@ -244,6 +272,14 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
                 className="text-foreground"
                 required
               />
+
+              {isEdit ? (
+                <p className="text-xs text-muted-foreground">
+                  {listing?.status === "sold"
+                    ? "This listing is sold out. Raising the quantity puts it back on sale straight away -- no new approval needed."
+                    : "Set this to zero to show the listing as sold out without removing it."}
+                </p>
+              ) : null}
             </div>
 
             <div className="space-y-2">

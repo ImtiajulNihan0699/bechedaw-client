@@ -83,9 +83,21 @@ export function createListing(input: ListingInput, token: string) {
   return apiRequest<Listing>(BASE, { method: "POST", body: input, token });
 }
 
+/**
+ * Fields a seller may change on an existing listing.
+ *
+ * `status` is included because restocking a sold-out listing has to put it
+ * back on the shelf: the backend sets status "sold" when stock reaches zero
+ * and never clears it by itself. Changing quantity or status does not affect
+ * moderationStatus, so an approved listing stays approved.
+ */
+export type ListingUpdateInput = Partial<ListingInput> & {
+  status?: ListingStatus;
+};
+
 export function updateListing(
   id: string,
-  input: Partial<ListingInput>,
+  input: ListingUpdateInput,
   token: string
 ) {
   return apiRequest<Listing>(`${BASE}/${id}`, {
