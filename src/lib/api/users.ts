@@ -1,5 +1,5 @@
 import { apiRequest, toList } from "@/lib/api-client";
-import type { AdminStats, ManagedUser, SellerStats, UserRole } from "@/types";
+import type { ManagedUser, UserRole } from "@/types";
 
 const BASE = "/api/users";
 
@@ -35,12 +35,4 @@ export function updateProfile(
     body: input,
     token,
   });
-}
-
-export function fetchAdminStats(token: string) {
-  return apiRequest<AdminStats>(`${BASE}/stats/admin`, { token });
-}
-
-export function fetchSellerStats(token: string) {
-  return apiRequest<SellerStats>(`${BASE}/stats/seller`, { token });
 }

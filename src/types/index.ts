@@ -157,22 +157,6 @@ export type ListingQuery = {
   status?: ListingStatus;
 };
 
-export type AdminStats = {
-  totalUsers: number;
-  totalSellers: number;
-  totalListings: number;
-  totalOrders: number;
-  totalRevenue: number;
-  pendingApplications: number;
-};
-
-export type SellerStats = {
-  totalListings: number;
-  activeListings: number;
-  totalSales: number;
-  totalRevenue: number;
-};
-
 export type AssistantReply = {
   answer: string;
   listings?: Listing[];
