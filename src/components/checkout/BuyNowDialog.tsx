@@ -21,6 +21,7 @@ import { createOrder } from "@/lib/api/orders";
 import { createCheckoutSession } from "@/lib/api/payments";
 import { getErrorMessage } from "@/lib/api-client";
 import { requireClientToken } from "@/lib/auth-client";
+import { usePurchaseEligibility } from "@/lib/purchase-eligibility";
 
 export type BuyTarget = {
   listingId: string;
@@ -43,11 +44,20 @@ function BuyForm({
   target: BuyTarget;
   onDone: () => void;
 }) {
+  const { canPurchase, blockReason, loading } = usePurchaseEligibility();
+
   const [quantity, setQuantity] = useState(1);
   const [working, setWorking] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    // Checked here too, so no order is created if the dialog is reached by
+    // any other route than the buttons that already guard it.
+    if (!canPurchase) {
+      toast.error(blockReason ?? "Only buyer accounts can purchase products.");
+      return;
+    }
 
     const data = new FormData(event.currentTarget);
 
@@ -222,7 +232,7 @@ function BuyForm({
           Cancel
         </DialogClose>
 
-        <Button type="submit" disabled={working}>
+        <Button type="submit" disabled={working || loading || !canPurchase}>
           {working ? "Taking you to Stripe..." : "Continue to Payment"}
         </Button>
       </DialogFooter>

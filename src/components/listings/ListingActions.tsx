@@ -10,6 +10,11 @@ import BuyNowDialog, {
 } from "@/components/checkout/BuyNowDialog";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/cart/useCart";
+import {
+  availabilityLabel,
+  listingAvailability,
+} from "@/lib/listing-availability";
+import { usePurchaseEligibility } from "@/lib/purchase-eligibility";
 import type { Listing } from "@/types";
 
 /** Buy now and save-for-later actions for a listing. */
@@ -18,22 +23,23 @@ export default function ListingActions({ listing }: { listing: Listing }) {
   const router = useRouter();
   const [buying, setBuying] = useState<BuyTarget | null>(null);
 
+  const { canPurchase, blockReason, loading } = usePurchaseEligibility();
+
   const inCart = items.some((item) => item.listingId === listing._id);
 
-  const unavailable =
-    listing.status !== "active" ||
-    listing.moderationStatus !== "approved" ||
-    listing.quantity < 1;
+  const availability = listingAvailability(listing);
 
-  if (unavailable) {
+  if (availability !== "available") {
     return (
       <div className="flex flex-col gap-2">
         <Button disabled className="w-full">
-          {listing.status === "sold" ? "Sold" : "Not available"}
+          {availabilityLabel(availability)}
         </Button>
 
         <p className="text-xs text-muted-foreground">
-          This item is not currently for sale.
+          {availability === "sold_out"
+            ? "This item is out of stock. The seller may restock it."
+            : "This item is not currently for sale."}
         </p>
       </div>
     );
@@ -41,38 +47,51 @@ export default function ListingActions({ listing }: { listing: Listing }) {
 
   return (
     <>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Button
-          className="flex-1"
-          onClick={() =>
-            setBuying({
-              listingId: listing._id,
-              title: listing.title,
-              price: listing.price,
-              maxQuantity: listing.quantity,
-            })
-          }
-        >
-          Buy Now
-        </Button>
+      <div className="space-y-2">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button
+            className="flex-1"
+            disabled={loading}
+            onClick={() => {
+              // Admins and sellers do not check out; nothing is created.
+              if (!canPurchase) {
+                toast.error(blockReason ?? "You cannot purchase this item.");
+                return;
+              }
 
-        <Button
-          variant="outline"
-          className="flex-1"
-          disabled={inCart}
-          onClick={() => {
-            addItem(listing);
-            toast.success("Saved to your cart.", {
-              action: {
-                label: "View cart",
-                onClick: () => router.push("/checkout"),
-              },
-            });
-          }}
-        >
-          <ShoppingCart className="size-4" />
-          {inCart ? "In your cart" : "Save for Later"}
-        </Button>
+              setBuying({
+                listingId: listing._id,
+                title: listing.title,
+                price: listing.price,
+                maxQuantity: listing.quantity,
+              });
+            }}
+          >
+            Buy Now
+          </Button>
+
+          <Button
+            variant="outline"
+            className="flex-1"
+            disabled={inCart}
+            onClick={() => {
+              addItem(listing);
+              toast.success("Saved to your cart.", {
+                action: {
+                  label: "View cart",
+                  onClick: () => router.push("/checkout"),
+                },
+              });
+            }}
+          >
+            <ShoppingCart className="size-4" />
+            {inCart ? "In your cart" : "Save for Later"}
+          </Button>
+        </div>
+
+        {blockReason ? (
+          <p className="text-xs text-muted-foreground">{blockReason}</p>
+        ) : null}
       </div>
 
       <BuyNowDialog

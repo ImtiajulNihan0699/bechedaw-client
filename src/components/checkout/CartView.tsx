@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import BuyNowDialog, {
   type BuyTarget,
@@ -15,6 +16,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/components/shared/Price";
 import { useCart } from "@/components/cart/useCart";
+import { usePurchaseEligibility } from "@/lib/purchase-eligibility";
 
 /**
  * The saved-items list.
@@ -24,6 +26,8 @@ import { useCart } from "@/components/cart/useCart";
  */
 export default function CartView() {
   const { items, ready, subtotal, setQuantity, removeItem } = useCart();
+
+  const { canPurchase, blockReason, loading } = usePurchaseEligibility();
 
   const [buying, setBuying] = useState<BuyTarget | null>(null);
 
@@ -126,14 +130,23 @@ export default function CartView() {
 
                     <Button
                       className="sm:w-28"
-                      onClick={() =>
+                      disabled={loading}
+                      onClick={() => {
+                        // Admins and sellers do not check out.
+                        if (!canPurchase) {
+                          toast.error(
+                            blockReason ?? "You cannot purchase this item."
+                          );
+                          return;
+                        }
+
                         setBuying({
                           listingId: item.listingId,
                           title: item.title,
                           price: item.price,
                           maxQuantity: Math.max(item.available, item.quantity),
-                        })
-                      }
+                        });
+                      }}
                     >
                       Buy
                     </Button>
@@ -162,11 +175,17 @@ export default function CartView() {
                 </div>
               </dl>
 
-              <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
-                Bechedaw places one order per item, so you pay for each saved
-                item separately. Use the Buy button beside an item to enter
-                delivery details and continue to Stripe.
-              </p>
+              {blockReason ? (
+                <p className="rounded-lg bg-amber-100 p-3 text-xs text-amber-900 dark:bg-amber-500/15 dark:text-amber-200">
+                  {blockReason}
+                </p>
+              ) : (
+                <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
+                  Bechedaw places one order per item, so you pay for each saved
+                  item separately. Use the Buy button beside an item to enter
+                  delivery details and continue to Stripe.
+                </p>
+              )}
 
               <ButtonLink
                 variant="outline"
