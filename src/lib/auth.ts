@@ -6,7 +6,11 @@ import { jwt } from "better-auth/plugins";
 
 const client = new MongoClient(process.env.MONGODB_URI as string);
 
-const db = client.db("bechedaw_db");
+/**
+ * Shared with other server-side code -- see src/lib/ai/rate-limit.ts -- so the
+ * application opens one connection pool rather than one per feature.
+ */
+export const db = client.db("bechedaw_db");
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
