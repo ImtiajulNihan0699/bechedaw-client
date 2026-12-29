@@ -236,7 +236,3 @@ export type ListingQuery = {
   limit?: number;
 };
 
-export type AssistantReply = {
-  answer: string;
-  referencedListings?: Listing[];
-};

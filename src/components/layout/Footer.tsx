@@ -11,7 +11,6 @@ const quickLinks = [
   { name: "Browse Listings", href: "/listings" },
   { name: "Categories", href: "/categories" },
   { name: "About Us", href: "/about" },
-  { name: "Assistant", href: "/assistant" },
   { name: "Contact Us", href: "/contact" },
 ];
 
