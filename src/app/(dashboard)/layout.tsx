@@ -7,6 +7,7 @@ import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { LogOut, Menu } from "lucide-react";
 
+import ChatWidget from "@/components/chat/ChatWidget";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -262,6 +263,11 @@ export default function DashboardLayout({
           )}
         </main>
       </div>
+
+      {/* The dashboard group has its own layout, so the assistant is mounted
+          here as well as in (root). A page is only ever in one group, so the
+          launcher is never rendered twice. */}
+      <ChatWidget />
     </div>
   );
 }
