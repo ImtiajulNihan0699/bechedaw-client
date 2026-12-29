@@ -84,7 +84,7 @@ export default function HeroSection() {
               src="/images/hero.jpg"
               alt="People buying and selling products in a community marketplace"
               fill
-              priority
+              preload
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
             />
