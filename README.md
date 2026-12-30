@@ -1,139 +1,164 @@
-Bechedaw
-Buy • Sell • Connect
+# 🛍️ Bechedaw
 
-Bechedaw is a community-focused online marketplace that brings buyers
-and sellers together in one place. Users can discover products, explore
-listings, communicate with the marketplace through an AI-powered
-assistant, and complete purchases through secure online payments.
-Sellers can apply to join the marketplace and manage their listings
-after approval, while administrators oversee users, sellers, listings,
-categories, orders, and marketplace activity.
-Live Application
-- Live website: https://bechedaw-client-five-sigma.vercel.app
-- Client repository:
-  https://github.com/ImtiajulNihan0699/bechedaw-client
-- Server repository:
-  https://github.com/ImtiajulNihan0699/bechedaw-server
-User Roles
-Bechedaw supports three main roles:
-Buyer
-- Browse marketplace listings and categories.
-- Search, filter, sort, and explore available products.
-- View listing details and seller information.
-- Place orders and complete payments.
-- View order history.
-- Submit reviews and ratings where eligible.
-- Use the Bechedaw Assistant to discover relevant listings.
-Seller
-- Apply to become a seller.
+### 🤝 Buy • Sell • Connect
+
+**Bechedaw** is a community-driven online marketplace designed to make buying and selling simple, accessible, and trustworthy. It connects buyers and sellers through a modern digital platform where users can discover products, explore listings, manage transactions, and interact with an AI-powered marketplace assistant.
+
+With dedicated experiences for buyers, sellers, and administrators, Bechedaw provides a structured marketplace ecosystem with seller verification, product management, secure payments, customer reviews, and centralized administration.
+
+## 🌐 Live Application
+
+- **🚀 Live Website:** https://bechedaw-client-five-sigma.vercel.app
+- **💻 Client Repository:** https://github.com/ImtiajulNihan0699/bechedaw-client
+- **⚙️ Server Repository:** https://github.com/ImtiajulNihan0699/bechedaw-server
+
+---
+
+## 👥 User Roles & Capabilities
+
+### 🛒 1. Buyer
+- Create an account and securely sign in.
+- Explore products across different categories.
+- Search, filter, sort, and navigate marketplace listings.
+- View detailed product information and seller profiles.
+- Place orders and complete online payments through Stripe.
+- Track orders and view purchase history.
+- Submit product reviews and ratings for eligible purchases.
+- Discover relevant products with the Bechedaw Assistant.
+
+### 🏪 2. Seller
+- Apply for seller privileges through the seller application process.
 - Access seller features after administrator approval.
 - Create and manage product listings.
-- Update listing information and availability.
-- Manage orders related to their listings.
-Administrator
-- Access the administration dashboard.
-- Review and manage seller applications.
+- Update product details, pricing, images, and availability.
+- Manage orders received from buyers.
+- Monitor marketplace activities through a dedicated seller dashboard.
+
+### 🛡️ 3. Administrator
+- Access a dedicated administration dashboard.
 - Manage users and marketplace roles.
-- Manage categories and listings.
-- Monitor marketplace orders and payments.
-- Oversee marketplace activity.
-Key Features
-- Role-based access: Separate experiences and permissions for
-  buyers, sellers, and administrators.
-- Authentication: Account registration, sign-in, and Google
-  sign-in.
-- Seller approval workflow: Seller applications are reviewed
-  before seller privileges are granted.
-- Marketplace listings: Browse product listings with relevant
-  details, images, prices, and seller information.
-- Discovery tools: Search, filtering, sorting, and pagination to
-  help users find products.
-- Secure checkout: Stripe integration for online payment
-  processing.
-- AI marketplace assistant: Bechedaw Assistant helps users
-  discover products using marketplace listing information.
-- Order management: Buyers and sellers can follow the order
-  process through their respective dashboards.
-- Reviews and ratings: Buyers can share feedback on eligible
-  purchases.
-- Administration tools: Manage marketplace users, seller
-  applications, categories, listings, orders, and payments.
-- Responsive interface: Designed to work across desktop, tablet,
-  and mobile screen sizes.
-Technology Stack
-Client
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- shadcn/ui
-- Better Auth
-- MongoDB
-- Stripe
-- Motion
-- Lucide React
-Server
-- Node.js
-- Express
-- MongoDB
-- Better Auth JWT integration
-- jose
-- Stripe
-- Helmet
-Deployment
-- Vercel
-- MongoDB Atlas
-Authentication and Authorization
-Bechedaw uses Better Auth for authentication, including
-email-and-password authentication and Google sign-in. Role-based
-authorization distinguishes buyers, sellers, and administrators. Seller
-access is subject to administrator approval, and protected operations
-are handled through server-side authorization.
-Payment Processing
-Stripe is used to support marketplace checkout payments. Payment-related
-operations are handled by the server so that payment verification and
-order processing are not trusted solely to the client.
-Bechedaw Assistant
-The Bechedaw Assistant is designed to help users discover products from
-the marketplace. Its responses are based on actual marketplace listing
-information rather than invented product availability or pricing.
-Project Repositories
-The project is organized into two separate repositories:
-- Client: Contains the user interface, authentication experience,
-  dashboards, marketplace pages, and client-side interactions.
-- Server: Provides the marketplace API, database operations,
-  authorization middleware, and payment-related server functionality.
-Test Accounts
-Use the following accounts for evaluation. Replace the placeholders with
-the actual credentials prepared for the submission.
+- Review, approve, or reject seller applications.
+- Manage product categories.
+- Monitor and moderate marketplace listings.
+- Oversee orders and payment activities.
+- Maintain marketplace integrity and manage platform operations.
 
-  Role            Email                       Password
-  Administrator   \(Admin email\)             \(Admin password\)
-Buyer           \(Buyer email\)             \(Buyer password\)
-Seller          \(Approved seller email\)   \(Seller password\)
+---
 
-For security, share test credentials only with the assignment evaluator
-and do not use personal accounts as demonstration accounts.
-NPM Packages
-The project uses packages from the following ecosystem and libraries:
+## ✨ Key Features
 
-Client: Next.js, React, Better Auth, MongoDB, Stripe, Tailwind CSS,
-shadcn/ui, Motion, Lucide React, and supporting TypeScript and
-development tooling.
+- 🔐 **Role-Based Access Control:** Dedicated permissions and dashboards for buyers, sellers, and administrators.
+- 🔑 **Secure Authentication:** Email and password authentication with Google sign-in, powered by Better Auth.
+- ✅ **Seller Verification:** An application and approval workflow to maintain marketplace trust.
+- 🛍️ **Product Marketplace:** Comprehensive listing management with product images, descriptions, pricing, and seller information.
+- 🔎 **Advanced Product Discovery:** Search, category filtering, sorting, and pagination.
+- 💳 **Stripe Payment Integration:** Secure online checkout and payment verification.
+- 🤖 **Bechedaw Assistant:** An AI-powered shopping assistant that uses actual marketplace listing information to help users discover relevant products.
+- 📦 **Order Management:** Dedicated order management experiences for buyers and sellers.
+- ⭐ **Reviews & Ratings:** Customer feedback functionality for eligible purchases.
+- 📊 **Administrative Analytics:** Centralized marketplace oversight and activity monitoring.
+- 📱 **Responsive Design:** An interface designed for desktop, tablet, and mobile devices.
+- 🌓 **Theme Support:** Light and dark themes for a comfortable browsing experience.
 
-Server: Express, MongoDB, Better Auth, jose, Stripe, Helmet, and
-supporting Node.js packages.
+---
 
-The client and server repositories contain their respective dependency
-manifests with the complete package lists.
-Deployment
-The client and server are deployed separately on Vercel. The live
-application communicates with the deployed server API, while MongoDB
-Atlas provides the database service.
-Project Purpose
-Bechedaw aims to provide a convenient and trustworthy community
-marketplace where people can buy and sell products through a role-based
-platform. It combines product discovery, seller approval, order
-management, online payments, customer feedback, and AI-assisted listing
-discovery in one application.
-Bechedaw --- Buy • Sell • Connect
+## 🧰 Technology Stack
+
+### 🎨 Frontend
+
+| Technology | Purpose |
+|---|---|
+| ▲ Next.js | Application framework |
+| ⚛️ React | User interface |
+| 📘 TypeScript | Type safety |
+| 🎨 Tailwind CSS | Styling |
+| 🧩 shadcn/ui | UI components |
+| 🔐 Better Auth | Authentication |
+| 🍃 MongoDB | Database connectivity |
+| 💳 Stripe | Payment integration |
+| 🎬 Motion | Animations |
+| 🎯 Lucide React | Icons |
+
+### ⚙️ Backend
+
+| Technology | Purpose |
+|---|---|
+| 🟢 Node.js | JavaScript runtime |
+| 🚀 Express.js | REST API framework |
+| 🍃 MongoDB | Database |
+| 🔐 Better Auth JWT Integration | Authentication token integration |
+| 🔑 jose | JWT verification |
+| 💳 Stripe | Payment processing |
+| 🛡️ Helmet | HTTP security headers |
+
+### ☁️ Database & Deployment
+- 🍃 **Database:** MongoDB Atlas
+- ▲ **Frontend Hosting:** Vercel
+- ▲ **Backend Hosting:** Vercel
+
+---
+
+## 🔐 Authentication & Security
+
+Bechedaw uses Better Auth to manage user authentication, supporting email/password registration, sign-in, and Google authentication.
+
+The platform implements role-based authorization for buyers, sellers, and administrators. Protected operations are verified on the server, ensuring that users can only access functionality permitted by their assigned roles.
+
+Seller privileges are granted through an administrator-controlled approval process.
+
+## 💳 Payment System
+
+Stripe powers the marketplace checkout experience. Payment processing and verification are handled through the backend to ensure that order and payment operations are not trusted solely by client-side interactions.
+
+## 🤖 Bechedaw Assistant
+
+The Bechedaw Assistant enhances product discovery through AI-powered interaction. It uses real marketplace listing data to provide relevant product information and recommendations, helping users find products available on the platform.
+
+## 🏗️ Project Architecture
+
+Bechedaw is organized into two independent applications:
+
+- 💻 **Client Application:** Responsible for the user interface, authentication experience, marketplace browsing, dashboards, and user interactions.
+- ⚙️ **Server Application:** Responsible for REST API services, database operations, role-based authorization, marketplace functionality, and payment processing.
+
+This separation keeps frontend presentation and backend business logic independently organized.
+
+---
+
+## 🧪 Test Credentials
+
+The following accounts are provided for evaluation purposes.
+
+| Role | Email | Password |
+|---|---|---|
+| 🛡️ Admin | [Admin Email] | [Admin Password] |
+| 🛒 Buyer | [Buyer Email] | [Buyer Password] |
+| 🏪 Approved Seller | [Seller Email] | [Seller Password] |
+
+*Replace the placeholders with the actual test account credentials before submission.*
+
+---
+
+## 📦 NPM Packages
+
+The project uses packages and supporting libraries from the following ecosystems:
+
+**💻 Client:** Next.js, React, Better Auth, MongoDB, Stripe, Tailwind CSS, shadcn/ui, Motion, Lucide React, TypeScript, and related development dependencies.
+
+**⚙️ Server:** Express.js, MongoDB, Better Auth, jose, Stripe, Helmet, and related Node.js dependencies.
+
+For the complete dependency lists, refer to the package manifests in the respective client and server repositories.
+
+---
+
+## 🎯 Project Objective
+
+Bechedaw aims to create a reliable and user-friendly community marketplace that simplifies product discovery and online transactions while providing sellers with effective listing management tools and administrators with centralized platform control.
+
+By combining role-based access, seller verification, secure payments, customer feedback, and AI-assisted product discovery, Bechedaw brings the essential elements of a modern community marketplace into one platform.
+
+---
+
+### 🤝 Bechedaw — Buy • Sell • Connect
+
+*🛍️ A marketplace built to bring communities closer.*
