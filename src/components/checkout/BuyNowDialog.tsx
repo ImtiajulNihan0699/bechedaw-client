@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -44,7 +45,9 @@ function BuyForm({
   target: BuyTarget;
   onDone: () => void;
 }) {
-  const { canPurchase, blockReason, loading } = usePurchaseEligibility();
+  const { canPurchase, blockReason, loading, signedOut } =
+    usePurchaseEligibility();
+  const router = useRouter();
 
   const [quantity, setQuantity] = useState(1);
   const [working, setWorking] = useState(false);
@@ -53,7 +56,17 @@ function BuyForm({
     event.preventDefault();
 
     // Checked here too, so no order is created if the dialog is reached by
-    // any other route than the buttons that already guard it.
+    // any other route than the buttons that already guard it -- or if the
+    // session ended while the dialog was open.
+    if (signedOut) {
+      toast.error("Sign in required", {
+        description:
+          "Please sign in to your account before purchasing this item.",
+      });
+      router.push(`/signin?callbackURL=/listings/${target.listingId}`);
+      return;
+    }
+
     if (!canPurchase) {
       toast.error(blockReason ?? "Only buyer accounts can purchase products.");
       return;

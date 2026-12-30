@@ -23,7 +23,8 @@ export default function ListingActions({ listing }: { listing: Listing }) {
   const router = useRouter();
   const [buying, setBuying] = useState<BuyTarget | null>(null);
 
-  const { canPurchase, blockReason, loading } = usePurchaseEligibility();
+  const { canPurchase, blockReason, loading, signedOut } =
+    usePurchaseEligibility();
 
   const inCart = items.some((item) => item.listingId === listing._id);
 
@@ -53,6 +54,20 @@ export default function ListingActions({ listing }: { listing: Listing }) {
             className="flex-1"
             disabled={loading}
             onClick={() => {
+              // A signed-out visitor is sent to sign in before anything is
+              // created. The toast rides along because the Toaster lives in
+              // the root layout, which survives this client navigation.
+              if (signedOut) {
+                toast.error("Sign in required", {
+                  description:
+                    "Please sign in to your account before purchasing this item.",
+                });
+                router.push(
+                  `/signin?callbackURL=/listings/${listing._id}`
+                );
+                return;
+              }
+
               // Admins and sellers do not check out; nothing is created.
               if (!canPurchase) {
                 toast.error(blockReason ?? "You cannot purchase this item.");

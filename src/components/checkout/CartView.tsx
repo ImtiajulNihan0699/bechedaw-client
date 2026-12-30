@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -26,8 +27,10 @@ import { usePurchaseEligibility } from "@/lib/purchase-eligibility";
  */
 export default function CartView() {
   const { items, ready, subtotal, setQuantity, removeItem } = useCart();
+  const router = useRouter();
 
-  const { canPurchase, blockReason, loading } = usePurchaseEligibility();
+  const { canPurchase, blockReason, loading, signedOut } =
+    usePurchaseEligibility();
 
   const [buying, setBuying] = useState<BuyTarget | null>(null);
 
@@ -132,6 +135,18 @@ export default function CartView() {
                       className="sm:w-28"
                       disabled={loading}
                       onClick={() => {
+                        // Signed-out visitors sign in first; nothing is
+                        // created. The toast survives the client navigation
+                        // because the Toaster lives in the root layout.
+                        if (signedOut) {
+                          toast.error("Sign in required", {
+                            description:
+                              "Please sign in to your account before purchasing this item.",
+                          });
+                          router.push("/signin?callbackURL=/checkout");
+                          return;
+                        }
+
                         // Admins and sellers do not check out.
                         if (!canPurchase) {
                           toast.error(

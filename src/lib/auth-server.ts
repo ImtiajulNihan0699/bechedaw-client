@@ -7,24 +7,98 @@ import { auth } from "@/lib/auth";
 import type { SessionUser, UserRole } from "@/types";
 
 /**
- * Reads the signed-in user on the server.
+ * How many times to attempt the session read, and how long to wait between
+ * attempts. The session read touches MongoDB Atlas, which can briefly reject a
+ * connection on a serverless cold start or a transient network blip. A small,
+ * bounded retry rides over that without hammering the database: at most three
+ * attempts, a few hundred milliseconds apart. A legitimate "no session" is not
+ * an error, so it is never retried.
+ */
+const SESSION_READ_ATTEMPTS = 3;
+const SESSION_RETRY_DELAYS_MS = [150, 400];
+
+function delay(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Reads the signed-in session on the server, retrying only when the read
+ * *throws* (an infrastructure failure). A resolved `null` means nobody is
+ * signed in and is returned immediately.
  *
  * This is a request-time read, so any page that calls it must either sit
  * behind <Suspense>, use "use cache", or set `export const instant = false`
  * (required by the `cacheComponents` flag in next.config.ts).
+ *
+ * After the final attempt it rethrows, so callers can tell a persistent
+ * infrastructure failure apart from an unauthenticated visitor. It never turns
+ * a failure into a silent `null`.
  */
 export async function getServerSession() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const requestHeaders = await headers();
 
-  return session;
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt < SESSION_READ_ATTEMPTS; attempt++) {
+    try {
+      return await auth.api.getSession({ headers: requestHeaders });
+    } catch (error) {
+      lastError = error;
+
+      const wait = SESSION_RETRY_DELAYS_MS[attempt];
+
+      // No wait entry means that was the final attempt.
+      if (wait === undefined) break;
+
+      await delay(wait);
+    }
+  }
+
+  throw lastError;
 }
 
+/**
+ * Returns the signed-in user, or `null` when nobody is signed in.
+ *
+ * Still throws on a persistent infrastructure failure (after the retries in
+ * getServerSession). Callers that must distinguish "signed out" from "the
+ * session store is unavailable" should use loadServerUser instead.
+ */
 export async function getServerUser(): Promise<SessionUser | null> {
   const session = await getServerSession();
 
   return (session?.user as SessionUser | undefined) ?? null;
+}
+
+/**
+ * The three possible outcomes of reading the server session, made explicit so
+ * a route can treat them differently:
+ *
+ *  - authenticated: a user is signed in.
+ *  - unauthenticated: the read succeeded and nobody is signed in (redirect).
+ *  - unavailable: the session store could not be reached even after retries.
+ *    This is NOT "signed out" -- the caller should show a temporary error
+ *    rather than bouncing the visitor to sign-in.
+ */
+export type ServerUserResult =
+  | { status: "authenticated"; user: SessionUser }
+  | { status: "unauthenticated" }
+  | { status: "unavailable" };
+
+export async function loadServerUser(): Promise<ServerUserResult> {
+  try {
+    const user = await getServerUser();
+
+    return user
+      ? { status: "authenticated", user }
+      : { status: "unauthenticated" };
+  } catch {
+    // The retries in getServerSession are already spent; a throw here means
+    // the session store stayed unreachable. Report it as unavailable so the
+    // layout can show a temporary error instead of treating the visitor as
+    // signed out. The error object is not logged: it can quote request data.
+    return { status: "unavailable" };
+  }
 }
 
 /**

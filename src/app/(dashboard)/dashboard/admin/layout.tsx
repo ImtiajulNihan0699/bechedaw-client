@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
-import { getServerUser } from "@/lib/auth-server";
+import SessionUnavailable from "@/components/shared/SessionUnavailable";
+import { loadServerUser } from "@/lib/auth-server";
 
 // The guard below reads the session, which is a request-time read. Blocking
 // here is deliberate: an unauthorised visitor must be redirected before any
@@ -12,11 +13,17 @@ export default async function AdminDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getServerUser();
+  const result = await loadServerUser();
 
-  if (!user) redirect("/signin?callbackURL=/dashboard/admin");
+  // The session store was unreachable: show a temporary error instead of
+  // treating the visitor as signed out or crashing the server render.
+  if (result.status === "unavailable") return <SessionUnavailable />;
 
-  if (user.role !== "admin") redirect("/dashboard/user");
+  if (result.status === "unauthenticated") {
+    redirect("/signin?callbackURL=/dashboard/admin");
+  }
+
+  if (result.user.role !== "admin") redirect("/dashboard/user");
 
   return <>{children}</>;
 }

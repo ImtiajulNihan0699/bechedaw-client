@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
-import { getServerUser } from "@/lib/auth-server";
+import SessionUnavailable from "@/components/shared/SessionUnavailable";
+import { loadServerUser } from "@/lib/auth-server";
 
 export const instant = false;
 
@@ -9,9 +10,15 @@ export default async function SellerDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getServerUser();
+  const result = await loadServerUser();
 
-  if (!user) redirect("/signin?callbackURL=/dashboard/seller");
+  if (result.status === "unavailable") return <SessionUnavailable />;
+
+  if (result.status === "unauthenticated") {
+    redirect("/signin?callbackURL=/dashboard/seller");
+  }
+
+  const user = result.user;
 
   if (user.role === "admin") return <>{children}</>;
 
