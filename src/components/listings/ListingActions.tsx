@@ -14,7 +14,10 @@ import {
   availabilityLabel,
   listingAvailability,
 } from "@/lib/listing-availability";
-import { usePurchaseEligibility } from "@/lib/purchase-eligibility";
+import {
+  ownListingReason,
+  usePurchaseEligibility,
+} from "@/lib/purchase-eligibility";
 import type { Listing } from "@/types";
 
 /** Buy now and save-for-later actions for a listing. */
@@ -23,8 +26,10 @@ export default function ListingActions({ listing }: { listing: Listing }) {
   const router = useRouter();
   const [buying, setBuying] = useState<BuyTarget | null>(null);
 
-  const { canPurchase, blockReason, loading, signedOut } =
+  const { canPurchase, blockReason, loading, signedOut, userId } =
     usePurchaseEligibility();
+
+  const ownReason = ownListingReason(userId, listing);
 
   const inCart = items.some((item) => item.listingId === listing._id);
 
@@ -68,7 +73,13 @@ export default function ListingActions({ listing }: { listing: Listing }) {
                 return;
               }
 
-              // Admins and sellers do not check out; nothing is created.
+              // A seller cannot buy their own listing (backend enforces too).
+              if (ownReason) {
+                toast.error(ownReason);
+                return;
+              }
+
+              // Admins (and any unapproved seller) do not check out.
               if (!canPurchase) {
                 toast.error(blockReason ?? "You cannot purchase this item.");
                 return;
@@ -79,6 +90,7 @@ export default function ListingActions({ listing }: { listing: Listing }) {
                 title: listing.title,
                 price: listing.price,
                 maxQuantity: listing.quantity,
+                sellerId: listing.sellerId ?? listing.seller?._id ?? null,
               });
             }}
           >
@@ -104,8 +116,10 @@ export default function ListingActions({ listing }: { listing: Listing }) {
           </Button>
         </div>
 
-        {blockReason ? (
-          <p className="text-xs text-muted-foreground">{blockReason}</p>
+        {ownReason ?? blockReason ? (
+          <p className="text-xs text-muted-foreground">
+            {ownReason ?? blockReason}
+          </p>
         ) : null}
       </div>
 

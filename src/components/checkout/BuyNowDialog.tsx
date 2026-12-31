@@ -22,13 +22,18 @@ import { createOrder } from "@/lib/api/orders";
 import { createCheckoutSession } from "@/lib/api/payments";
 import { getErrorMessage } from "@/lib/api-client";
 import { requireClientToken } from "@/lib/auth-client";
-import { usePurchaseEligibility } from "@/lib/purchase-eligibility";
+import {
+  ownListingReason,
+  usePurchaseEligibility,
+} from "@/lib/purchase-eligibility";
 
 export type BuyTarget = {
   listingId: string;
   title: string;
   price: number;
   maxQuantity: number;
+  /** The listing's seller, so a seller cannot check out their own item. */
+  sellerId?: string | null;
 };
 
 /**
@@ -45,9 +50,11 @@ function BuyForm({
   target: BuyTarget;
   onDone: () => void;
 }) {
-  const { canPurchase, blockReason, loading, signedOut } =
+  const { canPurchase, blockReason, loading, signedOut, userId } =
     usePurchaseEligibility();
   const router = useRouter();
+
+  const ownReason = ownListingReason(userId, { sellerId: target.sellerId });
 
   const [quantity, setQuantity] = useState(1);
   const [working, setWorking] = useState(false);
@@ -64,6 +71,12 @@ function BuyForm({
           "Please sign in to your account before purchasing this item.",
       });
       router.push(`/signin?callbackURL=/listings/${target.listingId}`);
+      return;
+    }
+
+    // A seller cannot buy their own listing (the backend enforces this too).
+    if (ownReason) {
+      toast.error(ownReason);
       return;
     }
 
@@ -245,7 +258,10 @@ function BuyForm({
           Cancel
         </DialogClose>
 
-        <Button type="submit" disabled={working || loading || !canPurchase}>
+        <Button
+          type="submit"
+          disabled={working || loading || !canPurchase || Boolean(ownReason)}
+        >
           {working ? "Taking you to Stripe..." : "Continue to Payment"}
         </Button>
       </DialogFooter>

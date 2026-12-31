@@ -8,6 +8,10 @@ export type CartItem = {
   quantity: number;
   /** How many the seller had in stock when the item was saved. */
   available: number;
+  /** Who is selling it, so a seller is kept from buying their own listing.
+   *  Optional: carts saved before this field simply skip that check and the
+   *  backend still rejects a self-purchase. */
+  sellerId?: string | null;
 };
 
 export type CartSnapshot = {
@@ -106,6 +110,7 @@ export function addToCart(listing: Listing, quantity = 1) {
       image: listing.images?.[0] ?? null,
       quantity,
       available: listing.quantity,
+      sellerId: listing.sellerId ?? listing.seller?._id ?? null,
     },
   ]);
 }

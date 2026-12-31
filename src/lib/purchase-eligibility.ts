@@ -1,61 +1,64 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
-import type { UserRole } from "@/types";
+import {
+  isOwnListing,
+  listingSellerId,
+  ownListingReason,
+  purchaseBlockReason,
+  type ListingOwnership,
+} from "@/lib/purchase-eligibility-core";
 
-/**
- * Who is allowed to buy on Bechedaw.
- *
- * Only buyer accounts (role "user") place orders. Administrators run the
- * marketplace and sellers run shops on it, so neither checks out here.
- *
- * This is a usability guard, not a security control. The backend is the
- * authority: it rejects order creation and checkout from anything but a buyer
- * account (requireBuyer) with a 403 and its own message, which every call site
- * still reports if a request gets through.
- */
-export function purchaseBlockReason(
-  role: UserRole | string | null | undefined
-): string | null {
-  if (role === "admin") {
-    return "Admin accounts cannot purchase products. Please use a buyer account to make a purchase.";
-  }
-
-  if (role === "seller") {
-    return "Seller accounts cannot purchase products. Please use a buyer account to make a purchase.";
-  }
-
-  return null;
-}
+// Re-export the pure rules so existing call sites keep importing from here.
+export {
+  isOwnListing,
+  listingSellerId,
+  ownListingReason,
+  purchaseBlockReason,
+  type ListingOwnership,
+};
 
 export type PurchaseEligibility = {
-  /** False while the session is still loading, or for admins and sellers. */
+  /** False while the session loads, or for admins and unapproved sellers. */
   canPurchase: boolean;
-  /** Why buying is blocked, ready to show in a toast. Null when it is allowed. */
+  /** Why buying is blocked for this account, ready to show in a toast. */
   blockReason: string | null;
   /** True until the session has been read, so buttons are not judged too early. */
   loading: boolean;
   /** Nobody is signed in: the existing sign-in flow handles these visitors. */
   signedOut: boolean;
+  /** The signed-in account id, for per-listing ownership checks. */
+  userId: string | null;
 };
 
 /**
  * Reads the signed-in account and says whether it may purchase.
  *
- * Signed-out visitors are reported as eligible so the existing authentication
- * flow keeps working: they are asked to sign in when their token is needed,
- * exactly as before.
+ * This covers the account only. The per-listing rule that a seller cannot buy
+ * their own listing is applied at the call site with ownListingReason, which
+ * needs the listing.
+ *
+ * Signed-out visitors are reported as eligible at the account level so the
+ * existing authentication flow keeps working; call sites redirect them to sign
+ * in using `signedOut` before any purchase.
  */
 export function usePurchaseEligibility(): PurchaseEligibility {
   const { data: session, isPending } = authClient.useSession();
 
-  const role = session?.user?.role;
-  const blockReason = isPending ? null : purchaseBlockReason(role);
+  const user = session?.user;
+  const role = user?.role;
+  const sellerStatus = (user as { sellerStatus?: string | null } | undefined)
+    ?.sellerStatus;
+
+  const blockReason = isPending
+    ? null
+    : purchaseBlockReason({ role, sellerStatus });
 
   return {
     canPurchase: !isPending && blockReason === null,
     blockReason,
     loading: isPending,
-    signedOut: !isPending && !session?.user,
+    signedOut: !isPending && !user,
+    userId: user?.id ?? null,
   };
 }

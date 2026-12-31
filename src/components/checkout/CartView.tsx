@@ -17,7 +17,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/components/shared/Price";
 import { useCart } from "@/components/cart/useCart";
-import { usePurchaseEligibility } from "@/lib/purchase-eligibility";
+import {
+  ownListingReason,
+  usePurchaseEligibility,
+} from "@/lib/purchase-eligibility";
 
 /**
  * The saved-items list.
@@ -29,7 +32,7 @@ export default function CartView() {
   const { items, ready, subtotal, setQuantity, removeItem } = useCart();
   const router = useRouter();
 
-  const { canPurchase, blockReason, loading, signedOut } =
+  const { canPurchase, blockReason, loading, signedOut, userId } =
     usePurchaseEligibility();
 
   const [buying, setBuying] = useState<BuyTarget | null>(null);
@@ -147,7 +150,17 @@ export default function CartView() {
                           return;
                         }
 
-                        // Admins and sellers do not check out.
+                        // A seller cannot buy their own listing.
+                        const ownReason = ownListingReason(userId, {
+                          sellerId: item.sellerId,
+                        });
+
+                        if (ownReason) {
+                          toast.error(ownReason);
+                          return;
+                        }
+
+                        // Admins (and any unapproved seller) do not check out.
                         if (!canPurchase) {
                           toast.error(
                             blockReason ?? "You cannot purchase this item."
@@ -160,6 +173,7 @@ export default function CartView() {
                           title: item.title,
                           price: item.price,
                           maxQuantity: Math.max(item.available, item.quantity),
+                          sellerId: item.sellerId,
                         });
                       }}
                     >
