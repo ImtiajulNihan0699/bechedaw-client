@@ -1,4 +1,4 @@
-import { db } from "@/lib/auth";
+import { getMongoConnection, withConnection } from "@/lib/mongo";
 
 /**
  * Rate limiting for the chat route, in MongoDB.
@@ -29,7 +29,7 @@ type RateLimitDocument = {
 };
 
 function collection() {
-  return db.collection<RateLimitDocument>(COLLECTION);
+  return getMongoConnection().db.collection<RateLimitDocument>(COLLECTION);
 }
 
 /** Created once per process; a failure here must not block chatting. */
@@ -79,36 +79,44 @@ export async function checkRateLimit(key: string): Promise<RateLimitResult> {
   const now = Date.now();
 
   try {
-    await ensureTtlIndex();
+    // Connect, or rebuild a topology that a failed connect left closed, with
+    // the same bounded retry the auth routes get. The limiter shares the
+    // client with Better Auth, so it would otherwise be stuck behind the same
+    // closed topology (see src/lib/mongo.ts) and report every chat request as
+    // rate-limited. The counting itself is never retried: `$inc` is not
+    // idempotent.
+    return await withConnection(async () => {
+      await ensureTtlIndex();
 
-    // Count against the window that is still open, atomically.
-    const open = await collection().findOneAndUpdate(
-      { _id: key, expiresAt: { $gt: new Date(now) } },
-      { $inc: { count: 1 } },
-      { returnDocument: "after" }
-    );
-
-    if (!open) {
-      // No open window, or the old one has passed: start a fresh one.
-      await collection().updateOne(
-        { _id: key },
-        { $set: { count: 1, expiresAt: new Date(now + WINDOW_MS) } },
-        { upsert: true }
+      // Count against the window that is still open, atomically.
+      const open = await collection().findOneAndUpdate(
+        { _id: key, expiresAt: { $gt: new Date(now) } },
+        { $inc: { count: 1 } },
+        { returnDocument: "after" }
       );
+
+      if (!open) {
+        // No open window, or the old one has passed: start a fresh one.
+        await collection().updateOne(
+          { _id: key },
+          { $set: { count: 1, expiresAt: new Date(now + WINDOW_MS) } },
+          { upsert: true }
+        );
+
+        return { allowed: true, retryAfterSeconds: 0, unavailable: false };
+      }
+
+      if (open.count > MAX_REQUESTS) {
+        const retryAfterSeconds = Math.max(
+          1,
+          Math.ceil((open.expiresAt.getTime() - now) / 1000)
+        );
+
+        return { allowed: false, retryAfterSeconds, unavailable: false };
+      }
 
       return { allowed: true, retryAfterSeconds: 0, unavailable: false };
-    }
-
-    if (open.count > MAX_REQUESTS) {
-      const retryAfterSeconds = Math.max(
-        1,
-        Math.ceil((open.expiresAt.getTime() - now) / 1000)
-      );
-
-      return { allowed: false, retryAfterSeconds, unavailable: false };
-    }
-
-    return { allowed: true, retryAfterSeconds: 0, unavailable: false };
+    });
   } catch {
     // Never log the key: it carries an account id or an IP address.
     console.error("Chat rate limiter could not reach MongoDB.");

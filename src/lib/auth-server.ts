@@ -4,6 +4,7 @@
 import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
+import { ensureMongoConnection } from "@/lib/mongo";
 import type { SessionUser, UserRole } from "@/types";
 
 /**
@@ -41,6 +42,13 @@ export async function getServerSession() {
 
   for (let attempt = 0; attempt < SESSION_READ_ATTEMPTS; attempt++) {
     try {
+      // Connect, or rebuild a topology that a failed connect left closed,
+      // before Better Auth queries it. This is what lets the retries below
+      // actually succeed: without it a second attempt reuses the closed
+      // topology and fails at once with MongoTopologyClosedError, which also
+      // replaces the real connection error with a meaningless one.
+      await ensureMongoConnection();
+
       return await auth.api.getSession({ headers: requestHeaders });
     } catch (error) {
       lastError = error;
@@ -111,6 +119,8 @@ export async function loadServerUser(): Promise<ServerUserResult> {
  */
 export async function getTokenFromServer(): Promise<string | null> {
   try {
+    await ensureMongoConnection();
+
     const result = await auth.api.getToken({
       headers: await headers(),
     });
